@@ -11,6 +11,8 @@ const state = reactive({
     booting: true,
     token: null,
     attendance: null,
+    developerContext: null,
+    requiresEmployeeContext: false,
 });
 
 let restorePromise = null;
@@ -35,6 +37,13 @@ function clearStoredSession() {
 
 function persistAttendance(attendance, storage) {
     if (!attendance) {
+        for (const target of [localStorage, sessionStorage]) {
+            target.removeItem(ATTENDANCE_URL_KEY);
+            target.removeItem(ATTENDANCE_TOKEN_KEY);
+            target.removeItem(ATTENDANCE_EXPIRY_KEY);
+        }
+        state.attendance = null;
+        setAttendanceSession(null);
         return;
     }
 
@@ -45,15 +54,23 @@ function persistAttendance(attendance, storage) {
     setAttendanceSession(attendance);
 }
 
+function applyUserPayload(payload) {
+    if (payload.user) {
+        state.user = payload.user;
+    }
+    state.developerContext = payload.developer_context || null;
+    state.requiresEmployeeContext = Boolean(payload.requires_employee_context);
+}
+
 function persistSession(payload, remember) {
     clearStoredSession();
     const storage = remember ? localStorage : sessionStorage;
     storage.setItem(TOKEN_KEY, payload.token);
     storage.setItem(EXPIRY_KEY, payload.expires_at);
-    persistAttendance(payload.attendance, storage);
     state.token = payload.token;
-    state.user = payload.user;
     setAuthToken(payload.token);
+    applyUserPayload(payload);
+    persistAttendance(payload.attendance, storage);
 }
 
 function clearSession() {
@@ -61,6 +78,8 @@ function clearSession() {
     state.token = null;
     state.user = null;
     state.attendance = null;
+    state.developerContext = null;
+    state.requiresEmployeeContext = false;
     setAuthToken(null);
     setAttendanceSession(null);
 }
@@ -102,7 +121,7 @@ async function restore() {
 
         try {
             const payload = await apiFetch('/v1/auth/me');
-            state.user = payload.user;
+            applyUserPayload(payload);
         } catch (error) {
             if (error.status === 401) {
                 clearSession();
@@ -114,8 +133,11 @@ async function restore() {
 
         try {
             if (
-                !state.attendance
-                || new Date(state.attendance.expires_at).getTime() <= Date.now() + 60_000
+                !state.requiresEmployeeContext
+                && (
+                    !state.attendance
+                    || new Date(state.attendance.expires_at).getTime() <= Date.now() + 60_000
+                )
             ) {
                 await refreshAttendance();
             }
@@ -159,7 +181,9 @@ async function changePassword(payload) {
     state.token = response.token;
     setAuthToken(response.token);
     await refreshUser();
-    await refreshAttendance();
+    if (!state.requiresEmployeeContext) {
+        await refreshAttendance();
+    }
 
     return response;
 }
@@ -170,7 +194,28 @@ function setUser(user) {
 
 async function refreshUser() {
     const payload = await apiFetch('/v1/auth/me');
-    state.user = payload.user;
+    applyUserPayload(payload);
+
+    return payload.user;
+}
+
+async function selectEmployee(dbCode, nip) {
+    const payload = await apiFetch('/v1/developer/employee-context', {
+        method: 'POST',
+        body: { db_code: dbCode, nip },
+    });
+    applyUserPayload(payload);
+    persistAttendance(payload.attendance, activeStorage());
+
+    return payload.user;
+}
+
+async function clearEmployeeContext() {
+    const payload = await apiFetch('/v1/developer/employee-context', {
+        method: 'DELETE',
+    });
+    applyUserPayload(payload);
+    persistAttendance(null, activeStorage());
 
     return payload.user;
 }
@@ -194,6 +239,8 @@ export function useSession() {
         refreshUser,
         refreshAttendance,
         changePassword,
+        selectEmployee,
+        clearEmployeeContext,
         clearSession,
         setUser,
     };

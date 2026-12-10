@@ -1,4 +1,8 @@
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001/api')
+const inferredApiBase = window.location.hostname.endsWith('yifang.co.id')
+    ? 'https://presensidbv2.yifang.co.id/api'
+    : 'http://127.0.0.1:8001/api';
+
+const API_BASE = (import.meta.env.VITE_API_URL || inferredApiBase)
     .replace(/\/+$/, '')
     .replace(/\/v1$/, '');
 

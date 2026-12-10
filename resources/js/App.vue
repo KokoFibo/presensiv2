@@ -13,6 +13,7 @@ const Leave = defineAsyncComponent(() => import('./pages/Employee/Leave.vue'));
 const Payslip = defineAsyncComponent(() => import('./pages/Payslip.vue'));
 const ScanQr = defineAsyncComponent(() => import('./pages/ScanQr.vue'));
 const Profile = defineAsyncComponent(() => import('./pages/Profile/Edit.vue'));
+const SelectEmployee = defineAsyncComponent(() => import('./pages/Developer/SelectEmployee.vue'));
 const Login = defineAsyncComponent(() => import('./pages/Auth/Login.vue'));
 const ForgotPassword = defineAsyncComponent(() => import('./pages/Auth/ForgotPassword.vue'));
 const ResetPassword = defineAsyncComponent(() => import('./pages/Auth/ResetPassword.vue'));
@@ -26,6 +27,7 @@ const pages = {
     payslip: Payslip,
     'scan-qr': ScanQr,
     profile: Profile,
+    'select-employee': SelectEmployee,
     login: Login,
     'forgot-password': ForgotPassword,
     'reset-password': ResetPassword,
@@ -41,6 +43,7 @@ const titles = {
     payslip: 'Slip gaji',
     'scan-qr': 'Scan QR',
     profile: 'Profil',
+    'select-employee': 'Pilih karyawan',
     login: 'Masuk',
     'forgot-password': 'Lupa kata sandi',
     'reset-password': 'Buat kata sandi baru',
@@ -70,6 +73,27 @@ function guard() {
     }
 
     if (session.state.user && !session.state.user.must_change_password && router.name === 'change-password') {
+        navigate('/', { replace: true });
+        return;
+    }
+
+    if (
+        session.state.user
+        && session.state.requiresEmployeeContext
+        && router.name !== 'select-employee'
+        && router.name !== 'change-password'
+        && !authPages.has(router.name)
+    ) {
+        navigate('/select-employee', { replace: true });
+        return;
+    }
+
+    if (
+        session.state.user
+        && !session.state.user.is_developer
+        && !session.state.developerContext
+        && router.name === 'select-employee'
+    ) {
         navigate('/', { replace: true });
         return;
     }

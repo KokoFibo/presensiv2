@@ -8,6 +8,7 @@ const routeMap = {
     '/payslip': 'payslip',
     '/scan-qr': 'scan-qr',
     '/profile': 'profile',
+    '/select-employee': 'select-employee',
     '/login': 'login',
     '/forgot-password': 'forgot-password',
     '/reset-password': 'reset-password',

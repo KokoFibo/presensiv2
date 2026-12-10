@@ -65,6 +65,19 @@ onBeforeUnmount(() => {
                 <p class="mt-1 text-xs leading-relaxed text-[#baa994]">Presensi langsung tersimpan ke database perusahaan.</p>
             </div>
 
+            <button
+                v-if="session.state.developerContext"
+                type="button"
+                class="mt-3 rounded-xl border border-gold/30 bg-gold/10 p-3 text-left transition hover:bg-gold/15"
+                @click="navigate('/select-employee')"
+            >
+                <span class="hidden text-[0.62rem] font-bold uppercase tracking-[0.18em] text-gold-soft xl:block">Mode developer · Ganti DB/NIP</span>
+                <span class="mt-1 hidden text-xs leading-relaxed text-white xl:block">
+                    {{ session.state.developerContext.employee.name }} · NIP {{ session.state.developerContext.employee.nip }}
+                </span>
+                <span class="grid place-items-center xl:hidden"><i class="pi pi-user-edit text-gold" /></span>
+            </button>
+
             <button type="button" class="mt-4 flex items-center justify-center gap-3 rounded-xl p-2 transition hover:bg-white/5 xl:justify-start" @click="navigate('/profile')">
                 <Avatar :label="session.state.user.initials" shape="circle" style="background: #c9a44c; color: #281d16; font-weight: 600" />
                 <span class="hidden min-w-0 flex-1 text-left xl:block">
@@ -79,6 +92,14 @@ onBeforeUnmount(() => {
                 <div class="flex items-center justify-between gap-3">
                     <a href="/" aria-label="Beranda" @click="go($event, '/')"><BrandMark tone="dark" /></a>
                     <div class="flex items-center gap-2">
+                        <button
+                            v-if="session.state.developerContext"
+                            type="button"
+                            class="rounded-full bg-amber-100 px-2.5 py-1 text-[0.62rem] font-bold text-amber-900"
+                            @click="navigate('/select-employee')"
+                        >
+                            Ganti DB/NIP
+                        </button>
                         <span v-if="!online" class="rounded-full bg-amber-100 px-2 py-1 text-[0.62rem] font-bold text-amber-800">Offline</span>
                         <button type="button" class="grid size-9 place-items-center rounded-full bg-stone-100 text-cinnabar" aria-label="Profil" @click="navigate('/profile')">
                             <span class="text-xs font-semibold">{{ session.state.user.initials }}</span>

@@ -35,7 +35,7 @@ API autentikasi dan data disediakan oleh `presensidbv2` melalui `/api/v1`. PWA i
 
 1. Pengguna mengirim email melalui `POST /api/v1/auth/forgot-password`.
 2. `presensidbv2` membuat token Laravel Password Broker dan mengirim email branded.
-3. Tautan email menuju `${PRESENSI_APP_URL}/reset-password?token=...&email=...`.
+3. Tautan email menuju `${PRESENSI_RESET_PASSWORD_URL}?token=...&email=...`.
 4. PWA mengirim token dan kata sandi baru ke `POST /api/v1/auth/reset-password`.
 5. Setelah berhasil, semua API token pengguna dicabut dan pengguna masuk kembali.
 
@@ -93,8 +93,9 @@ Output berada di `dist/`. Jalankan preview dengan `npm run preview`.
 Di `presensidbv2/.env`:
 
 ```env
-PRESENSI_APP_URL=https://presensi.example.com
-PRESENSI_ALLOWED_ORIGINS=https://presensi.example.com
+PRESENSI_LOGIN_URL=https://presensiv2.yifang.co.id/login
+PRESENSI_RESET_PASSWORD_URL=https://presensiv2.yifang.co.id/reset-password
+CORS_ALLOWED_ORIGINS=https://presensiv2.yifang.co.id
 ```
 
 Jalankan migration `presensi_api_tokens` sebelum PWA dipakai.
