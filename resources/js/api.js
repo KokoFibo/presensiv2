@@ -1,0 +1,92 @@
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001/api')
+    .replace(/\/+$/, '')
+    .replace(/\/v1$/, '');
+
+let authToken = null;
+let attendanceSession = null;
+
+export class ApiError extends Error {
+    constructor(message, status, errors = {}) {
+        super(message);
+        this.name = 'ApiError';
+        this.status = status;
+        this.errors = errors;
+    }
+}
+
+export function setAuthToken(token) {
+    authToken = token || null;
+}
+
+export function setAttendanceSession(session) {
+    attendanceSession = session || null;
+}
+
+export async function apiFetch(path, { method = 'GET', body = null, auth = true } = {}) {
+    const headers = { Accept: 'application/json' };
+    const requestToken = auth ? authToken : null;
+    if (body !== null) headers['Content-Type'] = 'application/json';
+    if (requestToken) headers.Authorization = `Bearer ${requestToken}`;
+
+    let response;
+    try {
+        response = await fetch(`${API_BASE}${path}`, {
+            method,
+            headers,
+            body: body === null ? undefined : JSON.stringify(body),
+        });
+    } catch {
+        throw new ApiError('Tidak dapat terhubung ke server presensi.', 0);
+    }
+
+    const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        if (response.status === 401 && auth) {
+            window.dispatchEvent(new CustomEvent('presensi:unauthorized', {
+                detail: { token: requestToken },
+            }));
+        }
+
+        throw new ApiError(
+            data.message || 'Permintaan tidak dapat diproses.',
+            response.status,
+            data.errors || {},
+        );
+    }
+
+    return data;
+}
+
+export async function attendanceFetch(path = '', options = {}) {
+    if (!attendanceSession?.url || !attendanceSession?.token) {
+        throw new ApiError('Sesi attendance belum tersedia.', 401);
+    }
+
+    const headers = {
+        Accept: 'application/json',
+        Authorization: `Bearer ${attendanceSession.token}`,
+    };
+    if (options.body != null) headers['Content-Type'] = 'application/json';
+
+    const response = await fetch(`${attendanceSession.url}${path}`, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body == null ? undefined : JSON.stringify(options.body),
+    });
+    const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        if (response.status === 401) {
+            window.dispatchEvent(new CustomEvent('presensi:attendance-expired'));
+        }
+
+        throw new ApiError(
+            data.message || 'Data attendance tidak dapat dimuat.',
+            response.status,
+            data.errors || {},
+        );
+    }
+
+    return data;
+}

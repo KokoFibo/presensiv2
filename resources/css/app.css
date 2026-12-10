@@ -1,0 +1,295 @@
+@layer theme, base, primevue, components, utilities;
+
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import 'primeicons/primeicons.css';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #281d16;
+    --color-ink-soft: #3d2d20;
+    --color-ink-raised: #4c3627;
+    --color-cinnabar: #b91c1c;
+    --color-garnet: #7f1d1d;
+    --color-gold: #c9a44c;
+    --color-gold-soft: #ebd9ac;
+    --color-ivory: #fffaf0;
+    --color-paper: #fffdf8;
+    --color-line: #eadfcd;
+    --color-muted: #806d5a;
+    --color-body: #3d2d20;
+}
+
+@layer base {
+    html {
+        min-height: 100%;
+        background: var(--color-ivory);
+        color: var(--color-ink-soft);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        overscroll-behavior-y: none;
+    }
+
+    body {
+        min-height: 100dvh;
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.55;
+        background:
+            radial-gradient(circle at 90% -10%, rgba(185, 28, 28, 0.08), transparent 30rem),
+            var(--color-ivory);
+        font-weight: 400;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    h1,
+    h2,
+    h3 {
+        color: var(--color-ink);
+        letter-spacing: -0.02em;
+    }
+
+    ::selection {
+        background: #f6d4d0;
+        color: var(--color-garnet);
+    }
+}
+
+/* Softer post-login typography while keeping data easy to scan. */
+.app-shell {
+    font-variation-settings: 'wght' 400;
+    letter-spacing: 0.002em;
+}
+
+.app-shell h1,
+.app-shell h2,
+.app-shell h3,
+.app-shell .font-extrabold {
+    font-weight: 600 !important;
+    letter-spacing: -0.015em;
+}
+
+.app-shell .font-bold {
+    font-weight: 550 !important;
+}
+
+.app-shell .font-semibold {
+    font-weight: 500 !important;
+}
+
+.app-shell .font-medium {
+    font-weight: 450 !important;
+}
+
+.app-shell .p-button {
+    font-weight: 500;
+}
+
+.app-shell .tabular-nums {
+    font-weight: 550;
+}
+
+.safe-top {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.panel {
+    background: rgba(255, 253, 248, 0.97);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    box-shadow: 0 12px 34px -26px rgba(70, 37, 18, 0.55);
+}
+
+.panel-title {
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.85rem;
+    padding: 0.62rem 0.75rem;
+    border-radius: 0.8rem;
+    color: #bda995;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: 150ms ease;
+}
+
+.nav-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+}
+
+.nav-link[aria-current='page'] {
+    background: linear-gradient(135deg, #7f1d1d, #a12121);
+    color: #fff;
+}
+
+.nav-link[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: -0.7rem;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 3px;
+    border-radius: 0 4px 4px 0;
+    background: var(--color-gold);
+}
+
+.nav-link .pi {
+    font-size: 1.05rem;
+}
+
+.mobile-nav-item {
+    display: flex;
+    min-height: 3.8rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    border-radius: 0.85rem;
+    color: var(--color-muted);
+    font-size: 0.62rem;
+    font-weight: 500;
+    transition: 150ms ease;
+}
+
+.mobile-nav-item .pi {
+    font-size: 1.15rem;
+}
+
+.mobile-nav-item.active {
+    background: #fff1ef;
+    color: var(--color-cinnabar);
+}
+
+.seal {
+    display: inline-grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid rgba(201, 164, 76, 0.75);
+    border-radius: 10px;
+    background: #7f1d1d;
+    color: #f4dfaa;
+    font-family: ui-serif, Georgia, serif;
+    font-size: 1.18rem;
+    box-shadow: inset 0 0 0 3px rgba(185, 28, 28, 0.85);
+}
+
+.lattice {
+    background-image:
+        linear-gradient(45deg, rgba(201, 164, 76, 0.09) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(201, 164, 76, 0.09) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(201, 164, 76, 0.09) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(201, 164, 76, 0.09) 75%);
+    background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    background-size: 28px 28px;
+}
+
+.hero-panel {
+    border-radius: 18px;
+    padding: 1.35rem;
+    background: var(--color-ink);
+    color: #fff;
+    box-shadow: 0 20px 45px -30px rgba(40, 29, 22, 0.8);
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::after {
+    content: '';
+    position: absolute;
+    top: -3.5rem;
+    right: -2.5rem;
+    width: 7rem;
+    height: 7rem;
+    border: 1rem solid rgba(185, 28, 28, 0.05);
+    border-radius: 999px;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+    background: #fbf5e9;
+    color: var(--color-muted);
+    font-size: 0.76rem;
+}
+
+.p-toast .p-toast-message {
+    border-radius: 12px;
+}
+
+@media (min-width: 640px) {
+    .hero-panel {
+        padding: 1.8rem;
+    }
+}
+
+@media (display-mode: standalone) {
+    .safe-top {
+        padding-top: max(1rem, env(safe-area-inset-top));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+
+    .app-shell {
+        display: block !important;
+        min-height: auto !important;
+        background: #fff !important;
+    }
+
+    .app-shell aside,
+    .app-shell header,
+    .app-shell nav,
+    .app-shell .no-print,
+    .pwa-install {
+        display: none !important;
+    }
+
+    .app-shell main {
+        max-width: none !important;
+        padding: 0 !important;
+    }
+
+    .payslip-sheet {
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}

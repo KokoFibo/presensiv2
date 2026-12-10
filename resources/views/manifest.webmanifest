@@ -1,0 +1,39 @@
+{
+    "name": "Yifang Presensi",
+    "short_name": "Presensi",
+    "description": "Presensi, riwayat kehadiran, dan pengajuan cuti karyawan Yifang.",
+    "lang": "id",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#fffaf0",
+    "theme_color": "#681b1b",
+    "categories": ["business", "productivity"],
+    "icons": [
+        {
+            "src": "/pwa-icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any"
+        },
+        {
+            "src": "/pwa-maskable.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Presensi",
+            "short_name": "Presensi",
+            "url": "/attendance"
+        },
+        {
+            "name": "Cuti & izin",
+            "short_name": "Cuti",
+            "url": "/leave"
+        }
+    ]
+}

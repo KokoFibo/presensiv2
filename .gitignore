@@ -1,0 +1,17 @@
+node_modules/
+dist/
+vendor/
+storage/
+.env
+.env.*
+!.env.pwa.example
+*.log
+.DS_Store
+.idea/
+.vscode/
+.vite-cache/
+/public/build/
+/public/hot
+/public/images/
+/public/index.php
+/public/storage

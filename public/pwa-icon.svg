@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#7f1d1d"/>
+  <rect x="50" y="50" width="412" height="412" rx="84" fill="none" stroke="#c9a44c" stroke-width="16"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ebd9ac" stroke-width="8" opacity=".7"/>
+  <text x="256" y="328" text-anchor="middle" font-family="Georgia,serif" font-size="230" font-weight="700" fill="#f4dfaa">勤</text>
+</svg>
