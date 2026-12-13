@@ -99,3 +99,5 @@ CORS_ALLOWED_ORIGINS=https://presensiv2.yifang.co.id
 ```
 
 Jalankan migration `presensi_api_tokens` sebelum PWA dipakai.
+
+npm run dev -- --port 5174

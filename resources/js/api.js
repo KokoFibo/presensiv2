@@ -8,6 +8,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || inferredApiBase)
 
 let authToken = null;
 let attendanceSession = null;
+let attendanceRefreshHandler = null;
 
 export class ApiError extends Error {
     constructor(message, status, errors = {}) {
@@ -24,6 +25,10 @@ export function setAuthToken(token) {
 
 export function setAttendanceSession(session) {
     attendanceSession = session || null;
+}
+
+export function setAttendanceRefreshHandler(handler) {
+    attendanceRefreshHandler = handler || null;
 }
 
 export async function apiFetch(path, { method = 'GET', body = null, auth = true } = {}) {
@@ -62,27 +67,49 @@ export async function apiFetch(path, { method = 'GET', body = null, auth = true 
     return data;
 }
 
-export async function attendanceFetch(path = '', options = {}) {
+export async function attendanceFetch(path = '', options = {}, retryOnExpired = true) {
     if (!attendanceSession?.url || !attendanceSession?.token) {
         throw new ApiError('Sesi attendance belum tersedia.', 401);
     }
 
+    const bodyIsFormData = options.body instanceof FormData;
     const headers = {
         Accept: 'application/json',
         Authorization: `Bearer ${attendanceSession.token}`,
     };
-    if (options.body != null) headers['Content-Type'] = 'application/json';
+    if (options.body != null && !bodyIsFormData) headers['Content-Type'] = 'application/json';
+    const requestBaseUrl = path.startsWith('/leave') || path.startsWith('/notifications')
+        ? attendanceBaseUrl()
+        : attendanceSession.url;
+    const requestUrl = `${requestBaseUrl}${path}`;
 
-    const response = await fetch(`${attendanceSession.url}${path}`, {
-        method: options.method || 'GET',
-        headers,
-        body: options.body == null ? undefined : JSON.stringify(options.body),
-    });
+    let response;
+
+    try {
+        response = await fetch(requestUrl, {
+            method: options.method || 'GET',
+            headers,
+            body: options.body == null
+                ? undefined
+                : (bodyIsFormData ? options.body : JSON.stringify(options.body)),
+        });
+    } catch {
+        throw new ApiError(
+            `Tidak dapat terhubung ke ${requestUrl} dari ${window.location.origin}. Periksa koneksi, URL tenant, dan CORS.`,
+            0,
+        );
+    }
     const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        if (response.status === 401) {
-            window.dispatchEvent(new CustomEvent('presensi:attendance-expired'));
+        if (response.status === 401 && retryOnExpired && attendanceRefreshHandler) {
+            try {
+                await attendanceRefreshHandler();
+
+                return attendanceFetch(path, options, false);
+            } catch {
+                // Use the original tenant error when the session cannot be refreshed.
+            }
         }
 
         throw new ApiError(
@@ -93,4 +120,8 @@ export async function attendanceFetch(path = '', options = {}) {
     }
 
     return data;
+}
+
+export function attendanceBaseUrl() {
+    return (attendanceSession?.url || '').replace(/\/attendance\/?$/, '');
 }

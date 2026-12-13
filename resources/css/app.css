@@ -1,23 +1,29 @@
 @layer theme, base, primevue, components, utilities;
 
 @import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
 @import '@fontsource-variable/plus-jakarta-sans';
 @import 'primeicons/primeicons.css';
 
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --color-ink: #281d16;
-    --color-ink-soft: #3d2d20;
-    --color-ink-raised: #4c3627;
-    --color-cinnabar: #b91c1c;
-    --color-garnet: #7f1d1d;
-    --color-gold: #c9a44c;
-    --color-gold-soft: #ebd9ac;
-    --color-ivory: #fffaf0;
-    --color-paper: #fffdf8;
-    --color-line: #eadfcd;
-    --color-muted: #806d5a;
-    --color-body: #3d2d20;
+    --color-ink: #183048;
+    --color-ink-soft: #31516b;
+    --color-ink-raised: #47657d;
+    --color-cinnabar: #2f6bd8;
+    --color-garnet: #2457be;
+    --color-gold: #18bdd7;
+    --color-gold-soft: #a9eaf3;
+    --color-mint: #48d890;
+    --color-ivory: #f5faff;
+    --color-paper: #ffffff;
+    --color-line: #d9e8f2;
+    --color-muted: #60758a;
+    --color-body: #31516b;
+}
+
+html[lang='zh-CN'] {
+    --font-sans: 'Inter Variable', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif;
 }
 
 @layer base {
@@ -37,7 +43,8 @@
         font-size: 15px;
         line-height: 1.55;
         background:
-            radial-gradient(circle at 90% -10%, rgba(185, 28, 28, 0.08), transparent 30rem),
+            radial-gradient(circle at 90% -10%, rgba(24, 189, 215, 0.14), transparent 30rem),
+            radial-gradient(circle at 5% 105%, rgba(72, 216, 144, 0.09), transparent 25rem),
             var(--color-ivory);
         font-weight: 400;
     }
@@ -57,7 +64,7 @@
     }
 
     ::selection {
-        background: #f6d4d0;
+        background: #d9f2fb;
         color: var(--color-garnet);
     }
 }
@@ -105,10 +112,10 @@
 }
 
 .panel {
-    background: rgba(255, 253, 248, 0.97);
+    background: rgba(255, 255, 255, 0.97);
     border: 1px solid var(--color-line);
     border-radius: 16px;
-    box-shadow: 0 12px 34px -26px rgba(70, 37, 18, 0.55);
+    box-shadow: 0 12px 34px -26px rgba(24, 48, 72, 0.32);
 }
 
 .panel-title {
@@ -125,7 +132,7 @@
     min-height: 2.85rem;
     padding: 0.62rem 0.75rem;
     border-radius: 0.8rem;
-    color: #bda995;
+    color: #b7d2e2;
     font-size: 0.85rem;
     font-weight: 500;
     transition: 150ms ease;
@@ -137,7 +144,7 @@
 }
 
 .nav-link[aria-current='page'] {
-    background: linear-gradient(135deg, #7f1d1d, #a12121);
+    background: linear-gradient(135deg, #2457be, #2f6bd8);
     color: #fff;
 }
 
@@ -175,7 +182,7 @@
 }
 
 .mobile-nav-item.active {
-    background: #fff1ef;
+    background: #eaf5ff;
     color: var(--color-cinnabar);
 }
 
@@ -184,21 +191,21 @@
     width: 2.5rem;
     height: 2.5rem;
     place-items: center;
-    border: 1px solid rgba(201, 164, 76, 0.75);
+    border: 1px solid rgba(24, 189, 215, 0.75);
     border-radius: 10px;
-    background: #7f1d1d;
-    color: #f4dfaa;
+    background: #183048;
+    color: #a9eaf3;
     font-family: ui-serif, Georgia, serif;
     font-size: 1.18rem;
-    box-shadow: inset 0 0 0 3px rgba(185, 28, 28, 0.85);
+    box-shadow: inset 0 0 0 3px rgba(47, 107, 216, 0.85);
 }
 
 .lattice {
     background-image:
-        linear-gradient(45deg, rgba(201, 164, 76, 0.09) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(201, 164, 76, 0.09) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(201, 164, 76, 0.09) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(201, 164, 76, 0.09) 75%);
+        linear-gradient(45deg, rgba(24, 189, 215, 0.1) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(24, 189, 215, 0.1) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(24, 189, 215, 0.1) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(24, 189, 215, 0.1) 75%);
     background-position: 0 0, 0 14px, 14px -14px, -14px 0;
     background-size: 28px 28px;
 }
@@ -208,7 +215,7 @@
     padding: 1.35rem;
     background: var(--color-ink);
     color: #fff;
-    box-shadow: 0 20px 45px -30px rgba(40, 29, 22, 0.8);
+    box-shadow: 0 20px 45px -30px rgba(24, 48, 72, 0.7);
 }
 
 .stat-card {
@@ -223,12 +230,12 @@
     right: -2.5rem;
     width: 7rem;
     height: 7rem;
-    border: 1rem solid rgba(185, 28, 28, 0.05);
+    border: 1rem solid rgba(47, 107, 216, 0.07);
     border-radius: 999px;
 }
 
 .p-datatable .p-datatable-thead > tr > th {
-    background: #fbf5e9;
+    background: #f2f8ff;
     color: var(--color-muted);
     font-size: 0.76rem;
 }

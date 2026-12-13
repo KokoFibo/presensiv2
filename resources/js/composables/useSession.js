@@ -1,5 +1,10 @@
 import { computed, reactive } from 'vue';
-import { apiFetch, setAttendanceSession, setAuthToken } from '../api';
+import {
+    apiFetch,
+    setAttendanceRefreshHandler,
+    setAttendanceSession,
+    setAuthToken,
+} from '../api';
 
 const TOKEN_KEY = 'presensi.token';
 const EXPIRY_KEY = 'presensi.expires_at';
@@ -91,6 +96,8 @@ async function refreshAttendance() {
     return payload.attendance;
 }
 
+setAttendanceRefreshHandler(refreshAttendance);
+
 async function restore() {
     if (restorePromise) return restorePromise;
 
@@ -132,18 +139,17 @@ async function restore() {
         }
 
         try {
-            if (
-                !state.requiresEmployeeContext
-                && (
-                    !state.attendance
-                    || new Date(state.attendance.expires_at).getTime() <= Date.now() + 60_000
-                )
-            ) {
+            if (!state.requiresEmployeeContext) {
                 await refreshAttendance();
             }
         } catch {
-            state.attendance = null;
-            setAttendanceSession(null);
+            const attendanceStillValid = state.attendance?.expires_at
+                && new Date(state.attendance.expires_at).getTime() > Date.now();
+
+            if (!attendanceStillValid) {
+                state.attendance = null;
+                setAttendanceSession(null);
+            }
         } finally {
             state.booting = false;
         }
