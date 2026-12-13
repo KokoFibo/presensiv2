@@ -88,7 +88,6 @@ onBeforeUnmount(() => {
             <Button
                 :label="promptEvent ? t('Pasang') : t('Cara pasang')"
                 size="small"
-                severity="warn"
                 @click="install"
             />
             <button type="button" class="p-1 text-[#b7d2e2]" :aria-label="t('Tutup')" @click="dismiss">
