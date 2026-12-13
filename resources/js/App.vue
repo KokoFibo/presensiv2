@@ -7,6 +7,7 @@ import AppLayout from './layouts/AppLayout.vue';
 import AuthLayout from './layouts/AuthLayout.vue';
 import PwaInstallBanner from './components/PwaInstallBanner.vue';
 import { locale, t } from './i18n';
+import logoUrl from './assets/presensi-logo.png';
 
 const Dashboard = defineAsyncComponent(() => import('./pages/Dashboard.vue'));
 const Attendance = defineAsyncComponent(() => import('./pages/Employee/Attendance.vue'));
@@ -122,14 +123,14 @@ onMounted(async () => {
 
 watch(() => [router.name, session.state.user, session.state.booting], guard);
 watch(() => [router.name, locale.value], () => {
-    document.title = `${t(titles[router.name] || 'Presensi')} · Yifang Presensi`;
+    document.title = `${t(titles[router.name] || 'Presensi')} · Presensi`;
 });
 </script>
 
 <template>
     <div v-if="session.state.booting" class="grid min-h-dvh place-items-center bg-ivory">
         <div class="text-center">
-            <span class="seal mx-auto">勤</span>
+            <img :src="logoUrl" alt="Presensi" class="mx-auto size-10 rounded-[10px] object-contain">
             <p class="mt-4 text-sm font-semibold text-muted">{{ $t('Menyiapkan portal...') }}</p>
         </div>
     </div>

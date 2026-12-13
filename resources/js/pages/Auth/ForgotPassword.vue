@@ -37,7 +37,7 @@ async function submit() {
 
 <template>
     <template v-if="sent">
-        <div class="mb-5 flex size-12 items-center justify-center rounded-full bg-red-100 text-cinnabar"><i class="pi pi-envelope text-xl" /></div>
+        <div class="mb-5 flex size-12 items-center justify-center rounded-full bg-sky-100 text-cinnabar"><i class="pi pi-envelope text-xl" /></div>
         <h1 class="text-[1.8rem] font-extrabold">{{ $t('Periksa kotak masuk') }}</h1>
         <p class="mt-2 text-sm leading-relaxed text-muted">
             {{ $t('Jika {email} terdaftar, tautan pengaturan ulang akan dikirim. Tautan berlaku selama 60 menit.', { email: form.email }) }}

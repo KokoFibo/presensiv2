@@ -78,7 +78,7 @@ export async function attendanceFetch(path = '', options = {}, retryOnExpired = 
         Authorization: `Bearer ${attendanceSession.token}`,
     };
     if (options.body != null && !bodyIsFormData) headers['Content-Type'] = 'application/json';
-    const requestBaseUrl = path.startsWith('/leave')
+    const requestBaseUrl = path.startsWith('/leave') || path.startsWith('/notifications')
         ? attendanceBaseUrl()
         : attendanceSession.url;
     const requestUrl = `${requestBaseUrl}${path}`;

@@ -6,6 +6,7 @@ const session = useSession();
 const state = reactive({
     approvalPending: 0,
     leaveUnread: false,
+    notificationUnread: 0,
     featureEnabled: null,
     refreshing: false,
 });
@@ -69,6 +70,7 @@ async function refresh() {
         if ([1, 3, 4].includes(role)) {
             const payload = await attendanceFetch('/leave');
             state.featureEnabled = Boolean(payload.feature_enabled);
+            state.notificationUnread = Number(payload.notification_unread_count || 0);
             const lastSeen = seenAt();
             state.leaveUnread = (payload.requests || []).some((request) => (
                 ['approved', 'rejected'].includes(request.status)
@@ -77,9 +79,11 @@ async function refresh() {
             ));
         } else {
             state.leaveUnread = false;
+            state.notificationUnread = 0;
         }
     } catch {
         state.leaveUnread = false;
+        state.notificationUnread = 0;
     } finally {
         state.refreshing = false;
     }

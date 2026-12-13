@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import Button from 'primevue/button';
 import { t } from '../i18n';
+import logoUrl from '../assets/presensi-logo.png';
 
 const promptEvent = ref(null);
 const visible = ref(false);
@@ -56,26 +57,32 @@ function installed() {
     promptEvent.value = null;
 }
 
+function openFromApp() {
+    evaluateInstallState();
+}
+
 onMounted(() => {
     evaluateInstallState();
     displayModeMedia = window.matchMedia('(display-mode: standalone)');
     displayModeMedia.addEventListener?.('change', evaluateInstallState);
     window.addEventListener('beforeinstallprompt', beforeInstall);
     window.addEventListener('appinstalled', installed);
+    window.addEventListener('presensi:install-pwa', openFromApp);
 });
 
 onBeforeUnmount(() => {
     displayModeMedia?.removeEventListener?.('change', evaluateInstallState);
     window.removeEventListener('beforeinstallprompt', beforeInstall);
     window.removeEventListener('appinstalled', installed);
+    window.removeEventListener('presensi:install-pwa', openFromApp);
 });
 </script>
 
 <template>
     <div v-if="visible" class="pwa-install fixed inset-x-3 bottom-[5.5rem] z-40 mx-auto max-w-md md:bottom-5 md:left-auto md:right-5 md:mx-0">
         <div class="flex items-center gap-3 rounded-2xl border border-gold/40 bg-ink p-3 text-white shadow-xl">
-            <span class="seal shrink-0">勤</span>
-            <p class="min-w-0 flex-1 text-xs leading-relaxed text-[#eadbc3]">
+            <img :src="logoUrl" alt="" class="size-10 shrink-0 rounded-[10px] object-contain" aria-hidden="true">
+            <p class="min-w-0 flex-1 text-xs leading-relaxed text-[#d7edf7]">
                 {{ t('Pasang Presensi di perangkat ini untuk akses lebih cepat dan notifikasi yang lebih andal.') }}
             </p>
             <Button
@@ -84,7 +91,7 @@ onBeforeUnmount(() => {
                 severity="warn"
                 @click="install"
             />
-            <button type="button" class="p-1 text-[#baa994]" :aria-label="t('Tutup')" @click="dismiss">
+            <button type="button" class="p-1 text-[#b7d2e2]" :aria-label="t('Tutup')" @click="dismiss">
                 <i class="pi pi-times text-xs" />
             </button>
         </div>

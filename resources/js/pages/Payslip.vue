@@ -66,9 +66,9 @@ function printSlip() {
             <div class="lattice absolute inset-0 opacity-25" />
             <div class="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                 <div>
-                    <p class="text-[0.62rem] font-medium uppercase tracking-[0.24em] text-gold-soft">{{ $t('Yifang Payroll') }}</p>
+                    <p class="text-[0.62rem] font-medium uppercase tracking-[0.24em] text-gold-soft">{{ $t('Slip gaji') }}</p>
                     <h2 class="mt-2 text-2xl text-white">{{ $t('Slip gaji karyawan') }}</h2>
-                    <p class="mt-1 text-xs text-[#d7c4ac]">{{ $t('Periode {period}', { period: $t(payroll.period) }) }}</p>
+                    <p class="mt-1 text-xs text-[#bfe8f4]">{{ $t('Periode {period}', { period: $t(payroll.period) }) }}</p>
                 </div>
                 <Tag :value="$t('Contoh data')" severity="warn" rounded />
             </div>
@@ -161,7 +161,7 @@ function printSlip() {
 
             <div class="mt-5 flex flex-col justify-between gap-3 border-t border-line pt-4 text-[0.68rem] leading-relaxed text-muted sm:flex-row">
                 <p>{{ $t('Dokumen ini hanya contoh dan bukan bukti pembayaran resmi.') }}</p>
-                <p>{{ $t('Dibuat otomatis oleh Yifang Presensi.') }}</p>
+                <p>{{ $t('Dibuat otomatis oleh Presensi.') }}</p>
             </div>
         </div>
     </section>

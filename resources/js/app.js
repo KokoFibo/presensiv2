@@ -33,7 +33,7 @@ app.directive('ripple', Ripple);
 router.start();
 app.mount('#app');
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {
             // The app remains usable when service-worker registration is unavailable.

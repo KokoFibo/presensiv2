@@ -145,7 +145,7 @@ onMounted(load);
                 <h2 class="mt-2 text-[1.75rem] font-extrabold leading-tight text-white sm:text-4xl">
                     {{ greeting }}, {{ data.employee.nama.split(' ')[0] }}.
                 </h2>
-                <p class="mt-2 text-sm text-[#d7c4ac]">{{ data.employee.jabatan || $t('Karyawan') }} · {{ data.employee.department || 'Yifang' }} · NIP {{ data.employee.nip }}</p>
+                <p class="mt-2 text-sm text-[#bfe8f4]">{{ data.employee.jabatan || $t('Karyawan') }} · {{ data.employee.department || $t('Perusahaan') }} · NIP {{ data.employee.nip }}</p>
 
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                     <Button :label="$t('Scan QR')" icon="pi pi-camera" severity="warn" @click="navigate('/scan-qr')" />

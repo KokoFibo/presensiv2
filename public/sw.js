@@ -1,4 +1,4 @@
-const CACHE_NAME = 'presensiv2-shell-v5';
+const CACHE_NAME = 'presensiv2-shell-v7';
 const APP_SHELL = [
     '/',
     '/manifest.webmanifest',
@@ -30,6 +30,15 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
+
+    if (
+        url.pathname.startsWith('/@')
+        || url.pathname.startsWith('/resources/')
+        || url.pathname.startsWith('/node_modules/')
+        || url.pathname.startsWith('/__vite')
+    ) {
+        return;
+    }
 
     if (event.request.mode === 'navigate') {
         event.respondWith(
@@ -64,7 +73,7 @@ self.addEventListener('push', (event) => {
         payload = {};
     }
 
-    const title = payload.title || 'Yifang Presensi';
+    const title = payload.title || 'Presensi';
     const options = {
         body: payload.body || 'Ada pembaruan pengajuan cuti.',
         icon: '/pwa-192.png',

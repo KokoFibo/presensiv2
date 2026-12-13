@@ -254,7 +254,7 @@ onBeforeUnmount(stopCamera);
                 <div v-else-if="status === 'requesting'" class="absolute inset-0 grid place-items-center p-5 text-center text-white">
                     <div>
                         <ProgressSpinner style="width: 3rem; height: 3rem" stroke-width="5" animation-duration=".8s" />
-                        <p class="mt-3 text-sm text-[#eadbc3]">{{ $t('Mengaktifkan kamera...') }}</p>
+                        <p class="mt-3 text-sm text-[#d7edf7]">{{ $t('Mengaktifkan kamera...') }}</p>
                     </div>
                 </div>
 
@@ -264,8 +264,8 @@ onBeforeUnmount(stopCamera);
                             <i :class="resultAccepted ? 'pi pi-check' : 'pi pi-exclamation-triangle'" class="text-3xl" />
                         </div>
                         <h2 class="mt-4 text-xl text-white">{{ resultAccepted ? $t('QR berhasil dipindai') : $t('QR tidak dikenali') }}</h2>
-                        <p class="mt-2 break-all text-xs text-[#d7c4ac]">{{ detectedPayload }}</p>
-                        <p class="mt-2 text-[0.68rem] text-[#baa994]">{{ detectedAt?.toLocaleString(dateLocale) }}</p>
+                        <p class="mt-2 break-all text-xs text-[#bfe8f4]">{{ detectedPayload }}</p>
+                        <p class="mt-2 text-[0.68rem] text-[#b7d2e2]">{{ detectedAt?.toLocaleString(dateLocale) }}</p>
                         <Button class="mt-5" :label="$t('Scan lagi')" icon="pi pi-refresh" severity="contrast" @click="scanAgain" />
                     </div>
                 </div>
@@ -276,7 +276,7 @@ onBeforeUnmount(stopCamera);
                             <i class="pi pi-camera text-2xl text-gold-soft" />
                         </div>
                         <h2 class="mt-4 text-lg text-white">{{ $t('Aktifkan kamera untuk memindai') }}</h2>
-                        <p class="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-[#d7c4ac]">
+                        <p class="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-[#bfe8f4]">
                             {{ $t('Browser akan meminta izin kamera. Tidak ada foto yang dikirim atau disimpan.') }}
                         </p>
                         <Button class="mx-auto mt-5 min-w-[12rem] justify-center" :label="$t('Aktifkan kamera')" icon="pi pi-camera" severity="warn" @click="startCamera" />

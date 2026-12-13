@@ -43,7 +43,7 @@ async function submit() {
 </script>
 
 <template>
-    <div class="mb-5 flex size-12 items-center justify-center rounded-full bg-amber-100 text-cinnabar">
+    <div class="mb-5 flex size-12 items-center justify-center rounded-full bg-sky-100 text-cinnabar">
         <i class="pi pi-key text-xl" />
     </div>
     <p class="mb-4 text-[0.68rem] font-bold uppercase tracking-[0.24em] text-cinnabar">{{ $t('Keamanan akun') }}</p>

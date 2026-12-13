@@ -120,7 +120,7 @@ onMounted(load);
 
             <div v-if="data.employee" class="mt-5 rounded-xl border border-line bg-stone-50 p-4 text-sm">
                 <p class="font-bold">NIP {{ data.employee.nip }}</p>
-                <p class="mt-1 text-xs text-muted">{{ data.employee.jabatan || $t('Karyawan') }} · {{ data.employee.department || 'Yifang' }}</p>
+                <p class="mt-1 text-xs text-muted">{{ data.employee.jabatan || $t('Karyawan') }} · {{ data.employee.department || $t('Perusahaan') }}</p>
             </div>
 
             <div class="mt-5 grid gap-4">
