@@ -1,4 +1,4 @@
-const CACHE_NAME = 'presensiv2-shell-v4';
+const CACHE_NAME = 'presensiv2-shell-v5';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/pwa-icon.svg'];
 
 self.addEventListener('install', (event) => {
