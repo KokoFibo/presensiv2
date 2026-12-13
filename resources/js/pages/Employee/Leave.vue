@@ -156,7 +156,7 @@ async function enablePush() {
             throw new Error(t('Izin notifikasi tidak diberikan.'));
         }
 
-        const registration = await navigator.serviceWorker.register('/sw.js?v=9');
+        const registration = await navigator.serviceWorker.register('/sw.js?v=10');
         await registration.update();
         const existing = await registration.pushManager.getSubscription();
         const subscription = existing || await registration.pushManager.subscribe({

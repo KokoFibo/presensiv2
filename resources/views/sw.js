@@ -1,4 +1,4 @@
-const CACHE_NAME = 'presensiv2-shell-v9';
+const CACHE_NAME = 'presensiv2-shell-v10';
 const APP_SHELL = [
     '/',
     '/manifest.webmanifest',
@@ -83,8 +83,13 @@ self.addEventListener('push', (event) => {
         },
     };
 
+    const badgePromise = typeof self.registration.setAppBadge === 'function'
+        ? self.registration.setAppBadge(1).catch(() => undefined)
+        : Promise.resolve();
+
     event.waitUntil(Promise.all([
         self.registration.showNotification(title, options),
+        badgePromise,
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
             windows.forEach((client) => client.postMessage({
                 type: 'notification-received',
