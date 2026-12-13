@@ -4,6 +4,7 @@ import Button from 'primevue/button';
 import ProgressSpinner from 'primevue/progressspinner';
 import Tag from 'primevue/tag';
 import PageHeader from '../components/PageHeader.vue';
+import { dateLocale, t } from '../i18n';
 
 const EXPECTED_PAYLOAD = 'YIFANG-DEMO-PRESENSI-2026';
 const video = ref(null);
@@ -32,7 +33,7 @@ async function createDetector() {
 
     const formats = await window.BarcodeDetector.getSupportedFormats();
     if (!formats.includes('qr_code')) {
-        throw new Error('Format QR Code tidak tersedia pada perangkat ini.');
+        throw new Error(t('Format QR Code tidak tersedia pada perangkat ini.'));
     }
 
     return new window.BarcodeDetector({ formats: ['qr_code'] });
@@ -50,9 +51,9 @@ async function loadFallbackDecoder() {
         script.crossOrigin = 'anonymous';
         script.onload = () => {
             fallbackLoaded = Boolean(window.jsQR);
-            fallbackLoaded ? resolve() : reject(new Error('Decoder QR gagal dimuat.'));
+            fallbackLoaded ? resolve() : reject(new Error(t('Decoder QR gagal dimuat.')));
         };
-        script.onerror = () => reject(new Error('Decoder QR fallback memerlukan koneksi internet.'));
+        script.onerror = () => reject(new Error(t('Decoder QR fallback memerlukan koneksi internet.')));
         document.head.appendChild(script);
     });
 }
@@ -62,13 +63,13 @@ async function startCamera() {
 
     if (!secureContext) {
         status.value = 'error';
-        errorMessage.value = 'Kamera memerlukan HTTPS. Akses lewat localhost atau gunakan domain HTTPS.';
+        errorMessage.value = t('Kamera memerlukan HTTPS. Akses lewat localhost atau gunakan domain HTTPS.');
         return;
     }
 
     if (!cameraSupported) {
         status.value = 'error';
-        errorMessage.value = 'Kamera tidak tersedia pada browser atau perangkat ini.';
+        errorMessage.value = t('Kamera tidak tersedia pada browser atau perangkat ini.');
         return;
     }
 
@@ -100,16 +101,16 @@ async function startCamera() {
 
 function cameraErrorMessage(error) {
     if (error?.name === 'NotAllowedError') {
-        return 'Izin kamera ditolak. Izinkan akses kamera melalui pengaturan browser lalu coba lagi.';
+        return t('Izin kamera ditolak. Izinkan akses kamera melalui pengaturan browser lalu coba lagi.');
     }
     if (error?.name === 'NotFoundError') {
-        return 'Kamera tidak ditemukan pada perangkat ini.';
+        return t('Kamera tidak ditemukan pada perangkat ini.');
     }
     if (error?.name === 'NotReadableError') {
-        return 'Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.';
+        return t('Kamera sedang digunakan aplikasi lain. Tutup aplikasi tersebut lalu coba lagi.');
     }
 
-    return error?.message || 'Kamera tidak dapat diaktifkan.';
+    return error?.message || t('Kamera tidak dapat diaktifkan.');
 }
 
 function scheduleDetection() {
@@ -162,13 +163,13 @@ async function scanDemoImage() {
             : decodeCanvas(canvas);
 
         if (!payload) {
-            throw new Error('QR demo tidak terbaca. Coba gunakan kamera.');
+            throw new Error(t('QR demo tidak terbaca. Coba gunakan kamera.'));
         }
 
         handleDetected(payload);
     } catch (error) {
         status.value = 'error';
-        errorMessage.value = error?.message || 'QR demo tidak dapat dipindai.';
+        errorMessage.value = error?.message || t('QR demo tidak dapat dipindai.');
     }
 }
 
@@ -226,7 +227,7 @@ onBeforeUnmount(stopCamera);
 </script>
 
 <template>
-    <PageHeader eyebrow="Presensi demo" title="Scan QR" description="Aktifkan kamera belakang lalu arahkan ke QR demo. Pada tahap ini hasil scan belum disimpan ke database." />
+    <PageHeader :eyebrow="$t('Presensi demo')" :title="$t('Scan QR')" :description="$t('Aktifkan kamera belakang lalu arahkan ke QR demo. Pada tahap ini hasil scan belum disimpan ke database.')" />
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)]">
         <section class="scanner-panel panel overflow-hidden">
@@ -246,14 +247,14 @@ onBeforeUnmount(stopCamera);
                         <span class="scan-line" />
                     </div>
                     <div class="absolute inset-x-0 bottom-5 flex justify-center">
-                        <Tag value="Arahkan kamera ke QR Code" severity="contrast" rounded />
+                        <Tag :value="$t('Arahkan kamera ke QR Code')" severity="contrast" rounded />
                     </div>
                 </div>
 
                 <div v-else-if="status === 'requesting'" class="absolute inset-0 grid place-items-center p-5 text-center text-white">
                     <div>
                         <ProgressSpinner style="width: 3rem; height: 3rem" stroke-width="5" animation-duration=".8s" />
-                        <p class="mt-3 text-sm text-[#eadbc3]">Mengaktifkan kamera...</p>
+                        <p class="mt-3 text-sm text-[#eadbc3]">{{ $t('Mengaktifkan kamera...') }}</p>
                     </div>
                 </div>
 
@@ -262,10 +263,10 @@ onBeforeUnmount(stopCamera);
                         <div class="mx-auto grid size-16 place-items-center rounded-full" :class="resultAccepted ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'">
                             <i :class="resultAccepted ? 'pi pi-check' : 'pi pi-exclamation-triangle'" class="text-3xl" />
                         </div>
-                        <h2 class="mt-4 text-xl text-white">{{ resultAccepted ? 'QR berhasil dipindai' : 'QR tidak dikenali' }}</h2>
+                        <h2 class="mt-4 text-xl text-white">{{ resultAccepted ? $t('QR berhasil dipindai') : $t('QR tidak dikenali') }}</h2>
                         <p class="mt-2 break-all text-xs text-[#d7c4ac]">{{ detectedPayload }}</p>
-                        <p class="mt-2 text-[0.68rem] text-[#baa994]">{{ detectedAt?.toLocaleString('id-ID') }}</p>
-                        <Button class="mt-5" label="Scan lagi" icon="pi pi-refresh" severity="contrast" @click="scanAgain" />
+                        <p class="mt-2 text-[0.68rem] text-[#baa994]">{{ detectedAt?.toLocaleString(dateLocale) }}</p>
+                        <Button class="mt-5" :label="$t('Scan lagi')" icon="pi pi-refresh" severity="contrast" @click="scanAgain" />
                     </div>
                 </div>
 
@@ -274,20 +275,20 @@ onBeforeUnmount(stopCamera);
                         <div class="mx-auto grid size-16 place-items-center rounded-2xl border border-gold/30 bg-white/5">
                             <i class="pi pi-camera text-2xl text-gold-soft" />
                         </div>
-                        <h2 class="mt-4 text-lg text-white">Aktifkan kamera untuk memindai</h2>
+                        <h2 class="mt-4 text-lg text-white">{{ $t('Aktifkan kamera untuk memindai') }}</h2>
                         <p class="mx-auto mt-2 max-w-xs text-xs leading-relaxed text-[#d7c4ac]">
-                            Browser akan meminta izin kamera. Tidak ada foto yang dikirim atau disimpan.
+                            {{ $t('Browser akan meminta izin kamera. Tidak ada foto yang dikirim atau disimpan.') }}
                         </p>
-                        <Button class="mx-auto mt-5 min-w-[12rem] justify-center" label="Aktifkan kamera" icon="pi pi-camera" severity="warn" @click="startCamera" />
+                        <Button class="mx-auto mt-5 min-w-[12rem] justify-center" :label="$t('Aktifkan kamera')" icon="pi pi-camera" severity="warn" @click="startCamera" />
                     </div>
                 </div>
             </div>
 
             <div v-if="status === 'scanning'" class="flex flex-col items-center justify-center gap-3 border-t border-line p-3 text-center sm:flex-row sm:justify-between sm:text-left">
-                <span class="flex items-center gap-2 text-xs text-muted"><span class="size-2 animate-pulse rounded-full bg-emerald-500" />Kamera aktif</span>
+                <span class="flex items-center gap-2 text-xs text-muted"><span class="size-2 animate-pulse rounded-full bg-emerald-500" />{{ $t('Kamera aktif') }}</span>
                 <div class="flex gap-2">
-                    <Button v-if="torchSupported" :label="torchOn ? 'Matikan senter' : 'Senter'" icon="pi pi-lightbulb" size="small" severity="secondary" variant="outlined" @click="toggleTorch" />
-                    <Button label="Hentikan" icon="pi pi-stop-circle" size="small" severity="danger" variant="outlined" @click="stopCamera" />
+                    <Button v-if="torchSupported" :label="torchOn ? $t('Matikan senter') : $t('Senter')" icon="pi pi-lightbulb" size="small" severity="secondary" variant="outlined" @click="toggleTorch" />
+                    <Button :label="$t('Hentikan')" icon="pi pi-stop-circle" size="small" severity="danger" variant="outlined" @click="stopCamera" />
                 </div>
             </div>
         </section>
@@ -295,18 +296,18 @@ onBeforeUnmount(stopCamera);
         <aside class="space-y-3">
             <section class="panel p-4">
                 <div class="flex items-center justify-between gap-3">
-                    <h2 class="panel-title">QR test</h2>
-                    <Tag value="Demo" severity="warn" rounded />
+                    <h2 class="panel-title">{{ $t('QR test') }}</h2>
+                    <Tag :value="$t('Demo')" severity="warn" rounded />
                 </div>
                 <img src="/demo-presensi-qr.svg" alt="QR demo presensi" class="mx-auto mt-4 w-full max-w-[13rem] rounded-xl border border-line bg-white p-3" />
                 <p class="mt-3 text-center text-xs leading-relaxed text-muted">
-                    Buka gambar ini di perangkat lain, lalu pindai dari kamera Presensi.
+                    {{ $t('Buka gambar ini di perangkat lain, lalu pindai dari kamera Presensi.') }}
                 </p>
                 <div class="mt-4 grid gap-2">
                     <a href="/demo-presensi-qr.svg" target="_blank" rel="noopener" class="no-underline">
-                        <Button label="Buka QR test" icon="pi pi-external-link" severity="secondary" variant="outlined" fluid />
+                        <Button :label="$t('Buka QR test')" icon="pi pi-external-link" severity="secondary" variant="outlined" fluid />
                     </a>
-                    <Button label="Uji baca QR demo" icon="pi pi-qrcode" size="small" variant="text" @click="scanDemoImage" />
+                    <Button :label="$t('Uji baca QR demo')" icon="pi pi-qrcode" size="small" variant="text" @click="scanDemoImage" />
                 </div>
             </section>
 
@@ -314,20 +315,20 @@ onBeforeUnmount(stopCamera);
                 <div class="flex gap-2">
                     <i class="pi pi-exclamation-circle mt-0.5 text-cinnabar" />
                     <div>
-                        <p class="text-sm text-red-800">Kamera tidak dapat digunakan</p>
+                        <p class="text-sm text-red-800">{{ $t('Kamera tidak dapat digunakan') }}</p>
                         <p class="mt-1 text-xs leading-relaxed text-red-700">{{ errorMessage }}</p>
                     </div>
                 </div>
-                <Button class="mt-3" label="Coba lagi" size="small" severity="danger" variant="outlined" @click="startCamera" />
+                <Button class="mt-3" :label="$t('Coba lagi')" size="small" severity="danger" variant="outlined" @click="startCamera" />
             </section>
 
             <section class="rounded-2xl border border-line bg-stone-50 p-4 text-xs leading-relaxed text-muted">
-                <p class="font-medium text-ink-soft">Catatan demo</p>
+                <p class="font-medium text-ink-soft">{{ $t('Catatan demo') }}</p>
                 <ul class="mt-2 space-y-1.5 pl-4">
-                    <li>Dioptimalkan untuk Chrome/Edge desktop dan Android.</li>
-                    <li>Kamera aktif hanya setelah tombol ditekan.</li>
-                    <li>Kamera otomatis berhenti setelah QR terbaca atau halaman ditutup.</li>
-                    <li>Hasil scan belum mengubah data presensi.</li>
+                    <li>{{ $t('Dioptimalkan untuk Chrome/Edge desktop dan Android.') }}</li>
+                    <li>{{ $t('Kamera aktif hanya setelah tombol ditekan.') }}</li>
+                    <li>{{ $t('Kamera otomatis berhenti setelah QR terbaca atau halaman ditutup.') }}</li>
+                    <li>{{ $t('Hasil scan belum mengubah data presensi.') }}</li>
                 </ul>
             </section>
         </aside>

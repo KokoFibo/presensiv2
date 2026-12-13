@@ -6,6 +6,7 @@ import Tag from 'primevue/tag';
 import { attendanceFetch } from '../../api';
 import PageHeader from '../../components/PageHeader.vue';
 import { useSession } from '../../composables/useSession';
+import { attendanceStatusLabel, dateLocale, t } from '../../i18n';
 import { navigate } from '../../router';
 
 const attendance = ref([
@@ -157,7 +158,9 @@ function duration(minutes) {
     if (!minutes) return '—';
     const hours = Math.floor(minutes / 60);
     const remainder = minutes % 60;
-    return remainder ? `${hours}j ${remainder}m` : `${hours}j`;
+    return remainder
+        ? t('{hours}j {minutes}m', { hours, minutes: remainder })
+        : t('{hours}j', { hours });
 }
 
 function changePage(nextPage) {
@@ -184,15 +187,15 @@ async function load() {
 
     try {
         const payload = await loadAttendance();
-        const formatter = new Intl.DateTimeFormat('id-ID', { weekday: 'long' });
-        const dateFormatter = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' });
+        const formatter = new Intl.DateTimeFormat(dateLocale.value, { weekday: 'long' });
+        const dateFormatter = new Intl.DateTimeFormat(dateLocale.value, { month: 'long', year: 'numeric' });
         const monthDate = new Date(`${payload.month}-01T00:00:00`);
 
         attendance.value = payload.records.map((record) => ({
             id: record.id,
             date: record.attendance_date,
             day: formatter.format(new Date(`${record.attendance_date}T00:00:00`)),
-            type: record.status_label,
+            type: attendanceStatusLabel(record.status, record.status_label),
             holiday: record.status === 'leave' || record.status === 'sick',
             work_minutes: Math.round(record.worked_hours * 60),
             overtime_minutes: Math.round(record.overtime_hours * 60),
@@ -211,6 +214,7 @@ async function load() {
         periodLabel.value = dateFormatter.format(monthDate);
         page.value = 1;
     } catch (requestError) {
+        attendance.value = [];
         error.value = requestError.message;
     } finally {
         loading.value = false;
@@ -221,25 +225,25 @@ onMounted(load);
 </script>
 
 <template>
-    <PageHeader eyebrow="Kehadiran" title="Presensi 5 hari" description="Ringkasan lima hari per halaman. Ketuk card untuk melihat detail jam kerja, istirahat, dan overtime.">
-        <Button label="Scan QR" icon="pi pi-camera" @click="navigate('/scan-qr')" />
+    <PageHeader :eyebrow="$t('Kehadiran')" :title="$t('Presensi 5 hari')" :description="$t('Ringkasan lima hari per halaman. Ketuk card untuk melihat detail jam kerja, istirahat, dan overtime.')">
+        <Button :label="$t('Scan QR')" icon="pi pi-camera" @click="navigate('/scan-qr')" />
     </PageHeader>
 
     <section class="panel p-3.5 sm:p-4">
         <div class="flex items-center justify-between gap-3">
             <div>
-                <p class="text-[0.68rem] font-medium uppercase tracking-[0.16em] text-muted">Periode attendance</p>
+                <p class="text-[0.68rem] font-medium uppercase tracking-[0.16em] text-muted">{{ $t('Periode attendance') }}</p>
                 <p class="mt-0.5 text-sm text-ink">{{ periodLabel }}</p>
             </div>
             <div class="rounded-full bg-stone-100 px-3 py-1.5 text-[0.65rem] text-muted">
-                {{ firstItem }}–{{ lastItem }} dari {{ attendance.length }}
+                {{ $t('{from}–{to} dari {total}', { from: firstItem, to: lastItem, total: attendance.length }) }}
             </div>
         </div>
-        <p v-if="loading" class="mt-3 text-sm text-muted">Memuat data attendance...</p>
+        <p v-if="loading" class="mt-3 text-sm text-muted">{{ $t('Memuat data attendance...') }}</p>
         <p v-else-if="error" class="mt-3 text-sm text-red-700">{{ error }}</p>
     </section>
 
-    <div class="mt-3 grid gap-3 md:grid-cols-2">
+    <div v-if="!loading && !error" class="mt-3 grid gap-3 md:grid-cols-2">
         <button
             v-for="record in visibleAttendance"
             :key="record.id"
@@ -263,33 +267,33 @@ onMounted(load);
 
             <div class="mt-4 grid grid-cols-2 gap-2.5">
                 <div class="metric-box">
-                    <span>Jam kerja</span>
+                    <span>{{ $t('Jam kerja') }}</span>
                     <strong>{{ duration(record.work_minutes) }}</strong>
                 </div>
                 <div class="metric-box">
-                    <span>Jam lembur</span>
+                    <span>{{ $t('Jam lembur') }}</span>
                     <strong>{{ duration(record.overtime_minutes) }}</strong>
                 </div>
                 <div class="metric-box">
-                    <span>Jam kerja libur</span>
+                    <span>{{ $t('Jam kerja libur') }}</span>
                     <strong>{{ duration(record.holiday_work_minutes) }}</strong>
                 </div>
                 <div class="metric-box">
-                    <span>Jam lembur libur</span>
+                    <span>{{ $t('Jam lembur libur') }}</span>
                     <strong>{{ duration(record.holiday_overtime_minutes) }}</strong>
                 </div>
                 <div class="metric-box col-span-2">
-                    <span>Tambahan shift malam</span>
+                    <span>{{ $t('Tambahan shift malam') }}</span>
                     <strong class="text-cinnabar">{{ duration(record.night_shift_minutes) }}</strong>
                 </div>
             </div>
         </button>
     </div>
 
-    <div class="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-3 sm:flex-row">
-        <p class="text-xs text-muted">Halaman {{ page }} dari {{ totalPages }}</p>
+    <div v-if="!loading && !error" class="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-3 sm:flex-row">
+        <p class="text-xs text-muted">{{ $t('Halaman {page} dari {pages}', { page, pages: totalPages }) }}</p>
         <div class="flex w-full items-center justify-between gap-2 sm:w-auto">
-            <Button label="Sebelumnya" icon="pi pi-chevron-left" size="small" severity="secondary" variant="outlined" :disabled="page === 1" @click="changePage(page - 1)" />
+            <Button :label="$t('Sebelumnya')" icon="pi pi-chevron-left" size="small" severity="secondary" variant="outlined" :disabled="page === 1" @click="changePage(page - 1)" />
             <div class="flex gap-1">
                 <Button
                     v-for="number in totalPages"
@@ -301,7 +305,7 @@ onMounted(load);
                     @click="changePage(number)"
                 />
             </div>
-            <Button label="Berikutnya" icon="pi pi-chevron-right" icon-pos="right" size="small" severity="secondary" variant="outlined" :disabled="page === totalPages" @click="changePage(page + 1)" />
+            <Button :label="$t('Berikutnya')" icon="pi pi-chevron-right" icon-pos="right" size="small" severity="secondary" variant="outlined" :disabled="page === totalPages" @click="changePage(page + 1)" />
         </div>
     </div>
 
@@ -314,7 +318,7 @@ onMounted(load);
     >
         <template #header>
             <div>
-                <p class="text-[0.64rem] font-medium uppercase tracking-[0.16em] text-cinnabar">Detail presensi</p>
+                <p class="text-[0.64rem] font-medium uppercase tracking-[0.16em] text-cinnabar">{{ $t('Detail presensi') }}</p>
                 <h2 class="mt-1 text-xl">{{ selected?.day }}, {{ selected?.date }}</h2>
             </div>
         </template>
@@ -322,7 +326,7 @@ onMounted(load);
         <template v-if="selected">
             <div class="rounded-xl bg-stone-50 p-3 text-sm">
                 <div class="flex items-center justify-between gap-3">
-                    <span class="text-muted">Jenis hari</span>
+                    <span class="text-muted">{{ $t('Jenis hari') }}</span>
                     <Tag :value="selected.type" :severity="selected.holiday ? 'warn' : 'success'" rounded />
                 </div>
             </div>
@@ -330,52 +334,52 @@ onMounted(load);
             <div class="mt-4 grid grid-cols-2 gap-2.5">
                 <div class="detail-time">
                     <i class="pi pi-sign-in" />
-                    <span>Jam masuk</span>
+                    <span>{{ $t('Jam masuk') }}</span>
                     <strong>{{ selected.times.in }}</strong>
                 </div>
                 <div class="detail-time">
                     <i class="pi pi-pause" />
-                    <span>Keluar istirahat</span>
+                    <span>{{ $t('Keluar istirahat') }}</span>
                     <strong>{{ selected.times.break_out }}</strong>
                 </div>
                 <div class="detail-time">
                     <i class="pi pi-play" />
-                    <span>Masuk istirahat</span>
+                    <span>{{ $t('Masuk istirahat') }}</span>
                     <strong>{{ selected.times.break_in }}</strong>
                 </div>
                 <div class="detail-time">
                     <i class="pi pi-sign-out" />
-                    <span>Jam keluar</span>
+                    <span>{{ $t('Jam keluar') }}</span>
                     <strong>{{ selected.times.out }}</strong>
                 </div>
                 <div class="detail-time">
                     <i class="pi pi-clock" />
-                    <span>Overtime masuk</span>
+                    <span>{{ $t('Overtime masuk') }}</span>
                     <strong>{{ selected.times.overtime_in }}</strong>
                 </div>
                 <div class="detail-time">
                     <i class="pi pi-stop-circle" />
-                    <span>Overtime keluar</span>
+                    <span>{{ $t('Overtime keluar') }}</span>
                     <strong>{{ selected.times.overtime_out }}</strong>
                 </div>
             </div>
 
             <div class="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                 <div class="rounded-xl border border-line p-3">
-                    <span class="text-muted">Jam kerja</span>
+                    <span class="text-muted">{{ $t('Jam kerja') }}</span>
                     <strong class="mt-1 block text-sm">{{ duration(selected.work_minutes) }}</strong>
                 </div>
                 <div class="rounded-xl border border-line p-3">
-                    <span class="text-muted">Lembur</span>
+                    <span class="text-muted">{{ $t('Lembur') }}</span>
                     <strong class="mt-1 block text-sm">{{ duration(selected.overtime_minutes) }}</strong>
                 </div>
                 <div class="rounded-xl border border-line p-3">
-                    <span class="text-muted">Shift malam</span>
+                    <span class="text-muted">{{ $t('Shift malam') }}</span>
                     <strong class="mt-1 block text-sm">{{ duration(selected.night_shift_minutes) }}</strong>
                 </div>
             </div>
 
-            <Button class="mt-5" label="Tutup detail" icon="pi pi-times" severity="secondary" variant="outlined" fluid @click="selected = null" />
+            <Button class="mt-5" :label="$t('Tutup')" icon="pi pi-times" severity="secondary" variant="outlined" fluid @click="selected = null" />
         </template>
     </Dialog>
 </template>

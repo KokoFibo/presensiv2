@@ -6,10 +6,12 @@ import { useSession } from './composables/useSession';
 import AppLayout from './layouts/AppLayout.vue';
 import AuthLayout from './layouts/AuthLayout.vue';
 import PwaInstallBanner from './components/PwaInstallBanner.vue';
+import { locale, t } from './i18n';
 
 const Dashboard = defineAsyncComponent(() => import('./pages/Dashboard.vue'));
 const Attendance = defineAsyncComponent(() => import('./pages/Employee/Attendance.vue'));
 const Leave = defineAsyncComponent(() => import('./pages/Employee/Leave.vue'));
+const LeaveApproval = defineAsyncComponent(() => import('./pages/Approval/Leave.vue'));
 const Payslip = defineAsyncComponent(() => import('./pages/Payslip.vue'));
 const ScanQr = defineAsyncComponent(() => import('./pages/ScanQr.vue'));
 const Profile = defineAsyncComponent(() => import('./pages/Profile/Edit.vue'));
@@ -24,6 +26,7 @@ const pages = {
     dashboard: Dashboard,
     attendance: Attendance,
     leave: Leave,
+    'leave-approvals': LeaveApproval,
     payslip: Payslip,
     'scan-qr': ScanQr,
     profile: Profile,
@@ -40,6 +43,7 @@ const titles = {
     dashboard: 'Beranda',
     attendance: 'Presensi',
     leave: 'Cuti & izin',
+    'leave-approvals': 'Approval cuti',
     payslip: 'Slip gaji',
     'scan-qr': 'Scan QR',
     profile: 'Profil',
@@ -98,6 +102,14 @@ function guard() {
         return;
     }
 
+    if (
+        router.name === 'leave-approvals'
+        && ![3, 4].includes(Number(session.state.user?.role))
+    ) {
+        navigate('/', { replace: true });
+        return;
+    }
+
     if (router.name === 'not-found') {
         navigate(session.state.user ? '/' : '/login', { replace: true });
     }
@@ -109,8 +121,8 @@ onMounted(async () => {
 });
 
 watch(() => [router.name, session.state.user, session.state.booting], guard);
-watch(() => router.name, () => {
-    document.title = `${titles[router.name] || 'Presensi'} · Yifang Presensi`;
+watch(() => [router.name, locale.value], () => {
+    document.title = `${t(titles[router.name] || 'Presensi')} · Yifang Presensi`;
 });
 </script>
 
@@ -118,7 +130,7 @@ watch(() => router.name, () => {
     <div v-if="session.state.booting" class="grid min-h-dvh place-items-center bg-ivory">
         <div class="text-center">
             <span class="seal mx-auto">勤</span>
-            <p class="mt-4 text-sm font-semibold text-muted">Menyiapkan portal...</p>
+            <p class="mt-4 text-sm font-semibold text-muted">{{ $t('Menyiapkan portal...') }}</p>
         </div>
     </div>
 

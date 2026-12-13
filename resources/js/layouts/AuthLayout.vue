@@ -6,9 +6,9 @@ import BrandMark from '../components/BrandMark.vue';
     <div class="min-h-dvh bg-paper">
         <section class="lattice safe-top relative overflow-hidden bg-[#681b1b] px-5 pb-16 pt-5 md:hidden">
             <BrandMark />
-            <p class="mt-8 text-[0.64rem] font-bold uppercase tracking-[0.28em] text-gold-soft">People · Time · Clarity</p>
+            <p class="mt-8 text-[0.64rem] font-bold uppercase tracking-[0.28em] text-gold-soft">{{ $t('People · Time · Clarity') }}</p>
             <h1 class="mt-3 max-w-md text-3xl font-extrabold leading-tight tracking-tight text-white">
-                Presensi yang mudah, di mana pun Anda berada.
+                {{ $t('Presensi yang mudah, di mana pun Anda berada.') }}
             </h1>
         </section>
 
@@ -18,25 +18,25 @@ import BrandMark from '../components/BrandMark.vue';
                 <BrandMark />
 
                 <div class="relative max-w-lg">
-                    <p class="mb-4 text-[0.68rem] font-bold uppercase tracking-[0.32em] text-gold-soft">People · Time · Clarity</p>
+                    <p class="mb-4 text-[0.68rem] font-bold uppercase tracking-[0.32em] text-gold-soft">{{ $t('People · Time · Clarity') }}</p>
                     <h1 class="text-[2.4rem] font-extrabold leading-[1.12] tracking-tight text-white xl:text-[3rem]">
-                        Kehadiran Anda, dalam satu ruang yang tenang.
+                        {{ $t('Kehadiran Anda, dalam satu ruang yang tenang.') }}
                     </h1>
                     <p class="mt-5 max-w-md text-sm leading-7 text-[#f1dfc0]">
-                        Catat jam kerja, lihat riwayat presensi, dan ajukan cuti langsung dari ponsel atau tablet.
+                        {{ $t('Catat jam kerja, lihat riwayat presensi, dan ajukan cuti langsung dari ponsel atau tablet.') }}
                     </p>
                     <div class="mt-8 grid grid-cols-3 gap-3">
                         <div class="rounded-xl border border-white/15 bg-white/5 px-3 py-3">
                             <span class="block text-lg font-bold text-gold-soft">01</span>
-                            <span class="text-[0.65rem] text-[#e4cfab]">Clock in/out</span>
+                            <span class="text-[0.65rem] text-[#e4cfab]">{{ $t('Clock in/out') }}</span>
                         </div>
                         <div class="rounded-xl border border-white/15 bg-white/5 px-3 py-3">
                             <span class="block text-lg font-bold text-gold-soft">02</span>
-                            <span class="text-[0.65rem] text-[#e4cfab]">Riwayat kerja</span>
+                            <span class="text-[0.65rem] text-[#e4cfab]">{{ $t('Riwayat kerja') }}</span>
                         </div>
                         <div class="rounded-xl border border-white/15 bg-white/5 px-3 py-3">
                             <span class="block text-lg font-bold text-gold-soft">03</span>
-                            <span class="text-[0.65rem] text-[#e4cfab]">Cuti & izin</span>
+                            <span class="text-[0.65rem] text-[#e4cfab]">{{ $t('Cuti & izin') }}</span>
                         </div>
                     </div>
                 </div>
@@ -48,7 +48,7 @@ import BrandMark from '../components/BrandMark.vue';
                 <div class="auth-card -mt-10 w-full max-w-[31rem] rounded-2xl border border-line bg-paper p-6 shadow-2xl shadow-stone-900/10 sm:p-8 md:mt-0 md:shadow-none">
                     <slot />
                 </div>
-                <p class="absolute inset-x-0 bottom-3 hidden text-center text-xs text-muted md:block">Akses internal · Tanpa registrasi publik</p>
+                <p class="absolute inset-x-0 bottom-3 hidden text-center text-xs text-muted md:block">{{ $t('Akses internal · Tanpa registrasi publik') }}</p>
             </main>
         </div>
     </div>

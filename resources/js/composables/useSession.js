@@ -1,5 +1,10 @@
 import { computed, reactive } from 'vue';
-import { apiFetch, setAttendanceSession, setAuthToken } from '../api';
+import {
+    apiFetch,
+    setAttendanceRefreshHandler,
+    setAttendanceSession,
+    setAuthToken,
+} from '../api';
 
 const TOKEN_KEY = 'presensi.token';
 const EXPIRY_KEY = 'presensi.expires_at';
@@ -90,6 +95,8 @@ async function refreshAttendance() {
 
     return payload.attendance;
 }
+
+setAttendanceRefreshHandler(refreshAttendance);
 
 async function restore() {
     if (restorePromise) return restorePromise;

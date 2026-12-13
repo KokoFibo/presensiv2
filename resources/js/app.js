@@ -5,10 +5,14 @@ import Tooltip from 'primevue/tooltip';
 import Ripple from 'primevue/ripple';
 import '../css/app.css';
 import App from './App.vue';
+import { initializeI18n, t } from './i18n';
 import router from './router';
 import { preset } from './theme';
 
 const app = createApp(App);
+
+initializeI18n();
+app.config.globalProperties.$t = t;
 
 app.use(PrimeVue, {
     ripple: true,

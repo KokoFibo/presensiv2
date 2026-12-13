@@ -5,6 +5,7 @@ const routeMap = {
     '/dashboard': 'dashboard',
     '/attendance': 'attendance',
     '/leave': 'leave',
+    '/leave-approvals': 'leave-approvals',
     '/payslip': 'payslip',
     '/scan-qr': 'scan-qr',
     '/profile': 'profile',

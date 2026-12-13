@@ -56,8 +56,8 @@ function printSlip() {
 
 <template>
     <div class="no-print">
-        <PageHeader eyebrow="Payroll" title="Slip gaji" description="Contoh slip gaji periode terakhir. Data di halaman ini masih hardcoded untuk presentasi UI.">
-            <Button label="Cetak / PDF" icon="pi pi-print" @click="printSlip" />
+        <PageHeader :eyebrow="$t('Payroll')" :title="$t('Slip gaji')" :description="$t('Contoh slip gaji periode terakhir. Data di halaman ini masih hardcoded untuk presentasi UI.')">
+            <Button :label="$t('Cetak / PDF')" icon="pi pi-print" @click="printSlip" />
         </PageHeader>
     </div>
 
@@ -66,75 +66,75 @@ function printSlip() {
             <div class="lattice absolute inset-0 opacity-25" />
             <div class="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                 <div>
-                    <p class="text-[0.62rem] font-medium uppercase tracking-[0.24em] text-gold-soft">Yifang Payroll</p>
-                    <h2 class="mt-2 text-2xl text-white">Slip gaji karyawan</h2>
-                    <p class="mt-1 text-xs text-[#d7c4ac]">Periode {{ payroll.period }}</p>
+                    <p class="text-[0.62rem] font-medium uppercase tracking-[0.24em] text-gold-soft">{{ $t('Yifang Payroll') }}</p>
+                    <h2 class="mt-2 text-2xl text-white">{{ $t('Slip gaji karyawan') }}</h2>
+                    <p class="mt-1 text-xs text-[#d7c4ac]">{{ $t('Periode {period}', { period: $t(payroll.period) }) }}</p>
                 </div>
-                <Tag value="Contoh data" severity="warn" rounded />
+                <Tag :value="$t('Contoh data')" severity="warn" rounded />
             </div>
         </header>
 
         <div class="p-4 sm:p-7">
             <div class="grid gap-4 rounded-2xl border border-line bg-stone-50 p-4 sm:grid-cols-2 sm:p-5">
                 <div>
-                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">Karyawan</p>
+                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">{{ $t('Karyawan') }}</p>
                     <p class="mt-1 text-base text-ink">{{ payroll.employee.name }}</p>
                     <p class="text-xs text-muted">NIP {{ payroll.employee.nip }}</p>
                 </div>
                 <div class="sm:text-right">
-                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">Jabatan / Unit</p>
+                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">{{ $t('Jabatan / Unit') }}</p>
                     <p class="mt-1 text-sm">{{ payroll.employee.position }}</p>
                     <p class="text-xs text-muted">{{ payroll.employee.department }}</p>
                 </div>
                 <div>
-                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">Rekening</p>
+                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">{{ $t('Rekening') }}</p>
                     <p class="mt-1 text-sm">{{ payroll.employee.bank }}</p>
                 </div>
                 <div class="sm:text-right">
-                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">Tanggal bayar</p>
-                    <p class="mt-1 text-sm">{{ payroll.payment_date }}</p>
+                    <p class="text-[0.62rem] font-medium uppercase tracking-wider text-muted">{{ $t('Tanggal bayar') }}</p>
+                    <p class="mt-1 text-sm">{{ $t(payroll.payment_date) }}</p>
                 </div>
             </div>
 
             <div class="mt-4 rounded-2xl bg-[#fff1ef] p-4 sm:flex sm:items-end sm:justify-between sm:p-5">
                 <div>
-                    <p class="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-cinnabar">Take home pay</p>
+                    <p class="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-cinnabar">{{ $t('Take home pay') }}</p>
                     <p class="mt-1 text-[1.7rem] tabular-nums text-cinnabar sm:text-3xl">{{ formatRupiah(takeHomePay) }}</p>
                 </div>
-                <p class="mt-2 text-xs text-muted sm:mt-0">{{ payroll.attendance.workdays }} hari kerja · {{ payroll.attendance.overtime_hours }} jam lembur</p>
+                <p class="mt-2 text-xs text-muted sm:mt-0">{{ $t('{days} hari kerja · {hours} jam lembur', { days: payroll.attendance.workdays, hours: payroll.attendance.overtime_hours }) }}</p>
             </div>
 
             <div class="mt-5 grid gap-4 lg:grid-cols-2">
                 <section class="rounded-2xl border border-line bg-white p-4 sm:p-5">
                     <div class="flex items-center justify-between border-b border-line pb-3">
-                        <h3 class="text-sm text-ink">Pendapatan</h3>
-                        <span class="text-xs text-muted">{{ payroll.earnings.length }} komponen</span>
+                        <h3 class="text-sm text-ink">{{ $t('Pendapatan') }}</h3>
+                        <span class="text-xs text-muted">{{ $t('{count} komponen', { count: payroll.earnings.length }) }}</span>
                     </div>
                     <dl class="mt-2 divide-y divide-line/70">
                         <div v-for="item in payroll.earnings" :key="item.label" class="flex items-center justify-between gap-4 py-3 text-sm">
-                            <dt class="text-ink-soft">{{ item.label }}</dt>
+                            <dt class="text-ink-soft">{{ $t(item.label) }}</dt>
                             <dd class="shrink-0 tabular-nums">{{ formatRupiah(item.amount) }}</dd>
                         </div>
                     </dl>
                     <div class="mt-2 flex items-center justify-between rounded-xl bg-stone-50 px-3 py-3 text-sm">
-                        <span>Total pendapatan</span>
+                        <span>{{ $t('Total pendapatan') }}</span>
                         <strong class="tabular-nums">{{ formatRupiah(totalEarnings) }}</strong>
                     </div>
                 </section>
 
                 <section class="rounded-2xl border border-line bg-white p-4 sm:p-5">
                     <div class="flex items-center justify-between border-b border-line pb-3">
-                        <h3 class="text-sm text-ink">Potongan</h3>
-                        <span class="text-xs text-muted">{{ payroll.deductions.length }} komponen</span>
+                        <h3 class="text-sm text-ink">{{ $t('Potongan') }}</h3>
+                        <span class="text-xs text-muted">{{ $t('{count} komponen', { count: payroll.deductions.length }) }}</span>
                     </div>
                     <dl class="mt-2 divide-y divide-line/70">
                         <div v-for="item in payroll.deductions" :key="item.label" class="flex items-center justify-between gap-4 py-3 text-sm">
-                            <dt class="text-ink-soft">{{ item.label }}</dt>
+                            <dt class="text-ink-soft">{{ $t(item.label) }}</dt>
                             <dd class="shrink-0 tabular-nums text-cinnabar">− {{ formatRupiah(item.amount) }}</dd>
                         </div>
                     </dl>
                     <div class="mt-2 flex items-center justify-between rounded-xl bg-stone-50 px-3 py-3 text-sm">
-                        <span>Total potongan</span>
+                        <span>{{ $t('Total potongan') }}</span>
                         <strong class="tabular-nums text-cinnabar">− {{ formatRupiah(totalDeductions) }}</strong>
                     </div>
                 </section>
@@ -143,25 +143,25 @@ function printSlip() {
             <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div class="rounded-xl border border-line px-3 py-3">
                     <p class="text-lg tabular-nums">{{ payroll.attendance.workdays }}</p>
-                    <p class="text-[0.62rem] text-muted">Hari kerja</p>
+                    <p class="text-[0.62rem] text-muted">{{ $t('Hari kerja') }}</p>
                 </div>
                 <div class="rounded-xl border border-line px-3 py-3">
-                    <p class="text-lg tabular-nums">{{ payroll.attendance.overtime_hours }}j</p>
-                    <p class="text-[0.62rem] text-muted">Lembur</p>
+                    <p class="text-lg tabular-nums">{{ $t('{value}j', { value: payroll.attendance.overtime_hours }) }}</p>
+                    <p class="text-[0.62rem] text-muted">{{ $t('Lembur') }}</p>
                 </div>
                 <div class="rounded-xl border border-line px-3 py-3">
-                    <p class="text-lg tabular-nums">{{ payroll.attendance.night_shift_hours }}j</p>
-                    <p class="text-[0.62rem] text-muted">Shift malam</p>
+                    <p class="text-lg tabular-nums">{{ $t('{value}j', { value: payroll.attendance.night_shift_hours }) }}</p>
+                    <p class="text-[0.62rem] text-muted">{{ $t('Shift malam') }}</p>
                 </div>
                 <div class="rounded-xl border border-line px-3 py-3">
-                    <p class="text-lg tabular-nums">{{ payroll.attendance.holiday_hours }}j</p>
-                    <p class="text-[0.62rem] text-muted">Kerja libur</p>
+                    <p class="text-lg tabular-nums">{{ $t('{value}j', { value: payroll.attendance.holiday_hours }) }}</p>
+                    <p class="text-[0.62rem] text-muted">{{ $t('Kerja libur') }}</p>
                 </div>
             </div>
 
             <div class="mt-5 flex flex-col justify-between gap-3 border-t border-line pt-4 text-[0.68rem] leading-relaxed text-muted sm:flex-row">
-                <p>Dokumen ini hanya contoh dan bukan bukti pembayaran resmi.</p>
-                <p>Dibuat otomatis oleh Yifang Presensi.</p>
+                <p>{{ $t('Dokumen ini hanya contoh dan bukan bukti pembayaran resmi.') }}</p>
+                <p>{{ $t('Dibuat otomatis oleh Yifang Presensi.') }}</p>
             </div>
         </div>
     </section>
