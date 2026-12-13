@@ -86,7 +86,28 @@ async function refresh() {
         state.notificationUnread = 0;
     } finally {
         state.refreshing = false;
+        syncAppBadge();
     }
+}
+
+function syncAppBadge() {
+    if (!('setAppBadge' in navigator) || !('clearAppBadge' in navigator)) {
+        return;
+    }
+
+    const unreadCount = Math.max(
+        0,
+        Number(state.notificationUnread || 0)
+        + Number(state.approvalPending || 0)
+        + (state.leaveUnread ? 1 : 0),
+    );
+    const operation = unreadCount > 0
+        ? navigator.setAppBadge(unreadCount)
+        : navigator.clearAppBadge();
+
+    operation?.catch?.(() => {
+        // App badges depend on browser and operating-system support.
+    });
 }
 
 function markLeaveSeen() {
@@ -100,6 +121,8 @@ function markLeaveSeen() {
             // The current in-memory state is still cleared.
         }
     }
+
+    syncAppBadge();
 }
 
 export function useAppBadges() {

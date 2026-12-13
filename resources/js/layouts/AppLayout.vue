@@ -30,7 +30,12 @@ const nav = computed(() => {
         { label: t('Beranda'), href: '/', icon: 'pi pi-home' },
         { label: t('Presensi'), href: '/attendance', icon: 'pi pi-clock' },
         { label: t('Slip'), href: '/payslip', icon: 'pi pi-wallet' },
-        { label: t('Cuti'), href: '/leave', icon: 'pi pi-calendar', hasBadge: badges.state.leaveUnread },
+        {
+            label: t('Cuti'),
+            href: '/leave',
+            icon: 'pi pi-calendar',
+            hasBadge: badges.state.leaveUnread || badges.state.notificationUnread > 0,
+        },
         { label: t('Profil'), href: '/profile', icon: 'pi pi-user' },
     ];
 
@@ -68,6 +73,12 @@ function updateConnectivity() {
 function updatePwaInstalled() {
     pwaInstalled.value = window.matchMedia('(display-mode: standalone)').matches
         || window.navigator.standalone === true;
+}
+
+function refreshOnResume() {
+    if (document.visibilityState === 'visible') {
+        badges.refresh();
+    }
 }
 
 function openPwaInstall() {
@@ -181,7 +192,7 @@ async function enableNotificationPush() {
             throw new Error(t('Izin notifikasi tidak diberikan.'));
         }
 
-        const registration = await navigator.serviceWorker.register('/sw.js?v=9');
+        const registration = await navigator.serviceWorker.register('/sw.js?v=10');
         await registration.update();
         const existing = await registration.pushManager.getSubscription();
         const subscription = existing || await registration.pushManager.subscribe({
@@ -209,6 +220,8 @@ onMounted(() => {
     window.addEventListener('online', updateConnectivity);
     window.addEventListener('offline', updateConnectivity);
     window.addEventListener('appinstalled', updatePwaInstalled);
+    window.addEventListener('pageshow', refreshOnResume);
+    document.addEventListener('visibilitychange', refreshOnResume);
     badges.refresh();
     badgeTimer = window.setInterval(badges.refresh, 60_000);
 });
@@ -219,6 +232,8 @@ onBeforeUnmount(() => {
     window.removeEventListener('online', updateConnectivity);
     window.removeEventListener('offline', updateConnectivity);
     window.removeEventListener('appinstalled', updatePwaInstalled);
+    window.removeEventListener('pageshow', refreshOnResume);
+    document.removeEventListener('visibilitychange', refreshOnResume);
     window.clearInterval(badgeTimer);
 });
 </script>

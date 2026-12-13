@@ -35,7 +35,7 @@ app.mount('#app');
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js?v=9')
+        navigator.serviceWorker.register('/sw.js?v=10')
             .then((registration) => registration.update())
             .catch(() => {
                 // The app remains usable when service-worker registration is unavailable.
