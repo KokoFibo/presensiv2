@@ -1,5 +1,16 @@
-const CACHE_NAME = 'presensiv2-shell-v5';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/pwa-icon.svg'];
+const CACHE_NAME = 'presensiv2-shell-v8';
+const APP_SHELL = [
+    '/',
+    '/manifest.webmanifest',
+    '/favicon.ico',
+    '/favicon-16x16.png',
+    '/favicon-32x32.png',
+    '/pwa-192.png',
+    '/pwa-512.png',
+    '/pwa-maskable-192.png',
+    '/pwa-maskable-512.png',
+    '/apple-touch-icon.png',
+];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -19,6 +30,15 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
+
+    if (
+        url.pathname.startsWith('/@')
+        || url.pathname.startsWith('/resources/')
+        || url.pathname.startsWith('/node_modules/')
+        || url.pathname.startsWith('/__vite')
+    ) {
+        return;
+    }
 
     if (event.request.mode === 'navigate') {
         event.respondWith(
@@ -41,5 +61,52 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
         })),
+    );
+});
+
+self.addEventListener('push', (event) => {
+    let payload = {};
+
+    try {
+        payload = event.data ? event.data.json() : {};
+    } catch {
+        payload = {};
+    }
+
+    const title = payload.title || 'Presensi';
+    const options = {
+        body: payload.body || 'Ada pembaruan pengajuan cuti.',
+        icon: '/pwa-192.png',
+        badge: '/pwa-192.png',
+        data: {
+            url: payload.url || '/leave',
+        },
+    };
+
+    event.waitUntil(Promise.all([
+        self.registration.showNotification(title, options),
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            windows.forEach((client) => client.postMessage({
+                type: 'notification-received',
+                url: options.data.url,
+            }));
+        }),
+    ]));
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = new URL(event.notification.data?.url || '/leave', self.location.origin).href;
+
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            const existing = windows.find((client) => client.url.startsWith(self.location.origin));
+            if (existing) {
+                existing.navigate(target);
+                return existing.focus();
+            }
+
+            return clients.openWindow(target);
+        }),
     );
 });
