@@ -23,7 +23,7 @@ API autentikasi dan data disediakan oleh `presensidbv2` melalui `/api/v1`. PWA i
 
 - Database perusahaan, email, dan kata sandi dikirim ke `POST /api/v1/auth/login`.
 - Daftar database aktif diterima dari `GET /api/v1/payroll-databases`.
-- `PAYROLL_COMPANY_CODE` disimpan bersama token dan dikirim melalui header `X-Payroll-Company-Code`.
+- `TENANT_CODE` disimpan bersama token dan dikirim melalui header `X-Tenant-Code`.
 - Server mengembalikan bearer token berumur 30 hari dan hanya menyimpan hash token di database.
 - Opsi **Ingat perangkat ini** menyimpan token di `localStorage`. Jika tidak dipilih, token disimpan di `sessionStorage` dan berakhir saat tab ditutup.
 - Logout menghapus token aktif dari perangkat dan database.
@@ -39,7 +39,7 @@ API autentikasi dan data disediakan oleh `presensidbv2` melalui `/api/v1`. PWA i
 4. PWA mengirim token dan kata sandi baru ke `POST /api/v1/auth/reset-password`.
 5. Setelah berhasil, semua API token pengguna dicabut dan pengguna masuk kembali.
 
-Permintaan lupa dan reset password juga menyertakan `PAYROLL_COMPANY_CODE` agar akun diproses pada company yang benar.
+Permintaan lupa dan reset password juga menyertakan `TENANT_CODE` agar akun diproses pada tenant yang benar.
 
 Hasil permintaan lupa password selalu generik agar tidak dapat dipakai untuk menebak email terdaftar.
 
