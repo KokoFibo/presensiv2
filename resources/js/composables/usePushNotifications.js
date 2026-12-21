@@ -1,6 +1,9 @@
 import { reactive } from 'vue';
-import { attendanceFetch } from '../api';
+import { attendanceBaseUrl, attendanceFetch } from '../api';
+import { useSession } from './useSession';
 import { t } from '../i18n';
+
+const session = useSession();
 
 const state = reactive({
     ready: false,
@@ -13,11 +16,37 @@ const state = reactive({
 });
 
 let initialization = null;
+let activeIdentity = null;
+let registeredIdentity = null;
+let generation = 0;
 
 function browserSupportsPush() {
     return 'Notification' in window
         && 'serviceWorker' in navigator
         && 'PushManager' in window;
+}
+
+function currentIdentity() {
+    const user = session.state.user;
+
+    if (!user) {
+        return null;
+    }
+
+    return [user.db_code || '', user.nip || '', attendanceBaseUrl()].join('|');
+}
+
+function resetPushState() {
+    generation += 1;
+    initialization = null;
+    registeredIdentity = null;
+    state.ready = false;
+    state.supported = false;
+    state.publicKey = null;
+    state.permission = browserSupportsPush() ? Notification.permission : 'unsupported';
+    state.subscribed = false;
+    state.processing = false;
+    state.error = null;
 }
 
 function updatePublicKey(value) {
@@ -33,6 +62,20 @@ function urlBase64ToUint8Array(value) {
     return Uint8Array.from([...raw].map((character) => character.charCodeAt(0)));
 }
 
+function sameApplicationServerKey(subscription, publicKey) {
+    const current = subscription?.options?.applicationServerKey;
+
+    if (!current || !publicKey) {
+        return false;
+    }
+
+    const expected = urlBase64ToUint8Array(publicKey);
+    const actual = new Uint8Array(current);
+
+    return actual.length === expected.length
+        && actual.every((byte, index) => byte === expected[index]);
+}
+
 async function existingSubscription() {
     const registration = await navigator.serviceWorker.getRegistration();
 
@@ -40,6 +83,7 @@ async function existingSubscription() {
 }
 
 async function registerSubscription(subscription) {
+    const identity = currentIdentity();
     const body = {
         ...subscription.toJSON(),
         content_encoding: 'aes128gcm',
@@ -52,29 +96,57 @@ async function registerSubscription(subscription) {
     if (results.every((result) => result.status === 'rejected')) {
         throw results[0].reason || results[1].reason;
     }
+
+    if (identity !== null && identity === currentIdentity()) {
+        registeredIdentity = identity;
+    }
 }
 
 async function provisionSubscription() {
     const registration = await navigator.serviceWorker.register('/sw.js?v=10');
     await registration.update();
-    const existing = await registration.pushManager.getSubscription();
-    const subscription = existing || await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(state.publicKey),
-    });
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (subscription && !sameApplicationServerKey(subscription, state.publicKey)) {
+        await subscription.unsubscribe();
+        subscription = null;
+    }
+
+    if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(state.publicKey),
+        });
+    }
+
     await registerSubscription(subscription);
 
     return subscription;
 }
 
+function shouldProvisionSubscription() {
+    return state.permission === 'granted'
+        && state.supported
+        && Boolean(state.publicKey)
+        && (registeredIdentity !== activeIdentity || !state.subscribed);
+}
+
 async function initialize() {
-    if (state.ready) {
+    const identity = currentIdentity();
+
+    if (identity !== activeIdentity) {
+        activeIdentity = identity;
+        resetPushState();
+    }
+
+    if (identity === null || state.ready) {
         return;
     }
     if (initialization) {
         return initialization;
     }
 
+    const currentGeneration = generation;
     initialization = (async () => {
         try {
             if (!browserSupportsPush()) {
@@ -85,29 +157,55 @@ async function initialize() {
 
             state.permission = Notification.permission;
             const payload = await attendanceFetch('/notifications');
+            if (generation !== currentGeneration) {
+                return;
+            }
             updatePublicKey(payload.push_public_key);
             state.subscribed = Boolean(await existingSubscription());
+            if (generation !== currentGeneration) {
+                return;
+            }
 
-            if (state.permission === 'granted' && state.supported && !state.subscribed) {
+            if (shouldProvisionSubscription()) {
                 state.processing = true;
                 await provisionSubscription();
+                if (generation !== currentGeneration) {
+                    return;
+                }
                 state.subscribed = true;
             }
         } catch (error) {
-            state.error = error.message || t('Notifikasi gagal diaktifkan');
+            if (generation === currentGeneration) {
+                state.error = error.message || t('Notifikasi gagal diaktifkan');
+            }
         } finally {
-            state.ready = true;
-            state.processing = false;
+            if (generation === currentGeneration) {
+                state.ready = true;
+                state.processing = false;
+            }
         }
     })().finally(() => {
-        initialization = null;
+        if (generation === currentGeneration) {
+            initialization = null;
+        }
     });
 
     return initialization;
 }
 
 async function refresh(publicKey) {
+    const identity = currentIdentity();
+
+    if (identity !== activeIdentity) {
+        activeIdentity = identity;
+        resetPushState();
+    }
+
     state.error = null;
+
+    if (identity === null) {
+        return;
+    }
 
     if (publicKey !== undefined) {
         updatePublicKey(publicKey);
@@ -128,18 +226,29 @@ async function refresh(publicKey) {
         return;
     }
 
+    const currentGeneration = generation;
     try {
         state.subscribed = Boolean(await existingSubscription());
+        if (generation !== currentGeneration) {
+            return;
+        }
 
-        if (state.permission === 'granted' && state.supported && !state.subscribed) {
+        if (shouldProvisionSubscription()) {
             state.processing = true;
             await provisionSubscription();
+            if (generation !== currentGeneration) {
+                return;
+            }
             state.subscribed = true;
         }
     } catch (error) {
-        state.error = error.message || t('Notifikasi gagal diaktifkan');
+        if (generation === currentGeneration) {
+            state.error = error.message || t('Notifikasi gagal diaktifkan');
+        }
     } finally {
-        state.processing = false;
+        if (generation === currentGeneration) {
+            state.processing = false;
+        }
     }
 }
 
@@ -149,6 +258,17 @@ async function activate() {
     if (!browserSupportsPush()) {
         return false;
     }
+
+    const identity = currentIdentity();
+
+    if (identity !== activeIdentity) {
+        activeIdentity = identity;
+        resetPushState();
+    }
+    if (identity === null) {
+        return false;
+    }
+
     if (!state.ready) {
         await initialize();
     }
@@ -188,6 +308,11 @@ async function activate() {
         state.processing = false;
     }
 }
+
+window.addEventListener('presensi:session-cleared', () => {
+    activeIdentity = null;
+    resetPushState();
+});
 
 export function usePushNotifications() {
     return {

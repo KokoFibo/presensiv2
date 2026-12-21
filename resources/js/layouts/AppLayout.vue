@@ -158,6 +158,15 @@ onMounted(() => {
 
 watch(() => router.name, () => badges.refresh());
 
+watch(
+    () => [session.state.user?.db_code, session.state.user?.nip, session.state.attendance?.url],
+    () => {
+        if (session.state.user) {
+            push.refresh();
+        }
+    },
+);
+
 onBeforeUnmount(() => {
     window.removeEventListener('online', updateConnectivity);
     window.removeEventListener('offline', updateConnectivity);

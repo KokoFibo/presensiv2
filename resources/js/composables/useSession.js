@@ -87,6 +87,7 @@ function clearSession() {
     state.requiresEmployeeContext = false;
     setAuthToken(null);
     setAttendanceSession(null);
+    window.dispatchEvent(new CustomEvent('presensi:session-cleared'));
 }
 
 async function refreshAttendance() {
