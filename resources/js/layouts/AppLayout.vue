@@ -8,11 +8,14 @@ import router, { navigate } from '../router';
 import { attendanceFetch } from '../api';
 import { useSession } from '../composables/useSession';
 import BrandMark from '../components/BrandMark.vue';
+import NotificationActivationBanner from '../components/NotificationActivationBanner.vue';
 import { dateLocale, roleLabel, t } from '../i18n';
 import { useAppBadges } from '../composables/useAppBadges';
+import { usePushNotifications } from '../composables/usePushNotifications';
 
 const session = useSession();
 const badges = useAppBadges();
+const push = usePushNotifications();
 const online = ref(navigator.onLine);
 const pwaInstalled = ref(window.matchMedia('(display-mode: standalone)').matches
     || window.navigator.standalone === true);
@@ -20,10 +23,6 @@ const notificationDialog = ref(false);
 const notificationLoading = ref(false);
 const notificationError = ref(null);
 const notifications = ref([]);
-const notificationPushKey = ref(null);
-const notificationPushProcessing = ref(false);
-const notificationPushPermission = ref('default');
-const notificationPushSubscribed = ref(false);
 let badgeTimer = null;
 const nav = computed(() => {
     const items = [
@@ -54,12 +53,6 @@ const nav = computed(() => {
     return items;
 });
 const active = computed(() => (router.name === 'dashboard' ? '/' : `/${router.name}`));
-const notificationPushSupported = computed(() => (
-    'Notification' in window
-    && 'serviceWorker' in navigator
-    && 'PushManager' in window
-    && Boolean(notificationPushKey.value)
-));
 
 function go(event, href) {
     event.preventDefault();
@@ -78,6 +71,7 @@ function updatePwaInstalled() {
 function refreshOnResume() {
     if (document.visibilityState === 'visible') {
         badges.refresh();
+        push.refresh();
     }
 }
 
@@ -96,22 +90,6 @@ function formatNotificationDate(value) {
     }).format(new Date(value));
 }
 
-async function refreshNotificationPushState() {
-    if (!notificationPushSupported.value) {
-        return;
-    }
-
-    notificationPushPermission.value = Notification.permission;
-
-    try {
-        const registration = await navigator.serviceWorker.getRegistration();
-        const subscription = await registration?.pushManager.getSubscription();
-        notificationPushSubscribed.value = Boolean(subscription);
-    } catch {
-        notificationPushSubscribed.value = false;
-    }
-}
-
 async function loadNotifications() {
     notificationLoading.value = true;
     notificationError.value = null;
@@ -119,9 +97,8 @@ async function loadNotifications() {
     try {
         const payload = await attendanceFetch('/notifications');
         notifications.value = payload.notifications || [];
-        notificationPushKey.value = payload.push_public_key || null;
         badges.state.notificationUnread = Number(payload.unread_count || 0);
-        await refreshNotificationPushState();
+        await push.refresh(payload.push_public_key || null);
     } catch (error) {
         notificationError.value = error.message;
     } finally {
@@ -168,54 +145,6 @@ async function markAllNotificationsRead() {
     }
 }
 
-function urlBase64ToUint8Array(value) {
-    const padding = '='.repeat((4 - (value.length % 4)) % 4);
-    const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const raw = window.atob(base64);
-
-    return Uint8Array.from([...raw].map((character) => character.charCodeAt(0)));
-}
-
-async function enableNotificationPush() {
-    if (!notificationPushSupported.value || Notification.permission === 'denied') {
-        notificationPushPermission.value = 'denied';
-
-        return;
-    }
-
-    notificationPushProcessing.value = true;
-    notificationError.value = null;
-
-    try {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-            throw new Error(t('Izin notifikasi tidak diberikan.'));
-        }
-
-        const registration = await navigator.serviceWorker.register('/sw.js?v=10');
-        await registration.update();
-        const existing = await registration.pushManager.getSubscription();
-        const subscription = existing || await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(notificationPushKey.value),
-        });
-        await attendanceFetch('/notifications/push-subscriptions', {
-            method: 'POST',
-            body: {
-                ...subscription.toJSON(),
-                content_encoding: 'aes128gcm',
-            },
-        });
-        notificationPushPermission.value = 'granted';
-        notificationPushSubscribed.value = true;
-    } catch (error) {
-        notificationError.value = error.message;
-    } finally {
-        notificationPushProcessing.value = false;
-        await refreshNotificationPushState();
-    }
-}
-
 onMounted(() => {
     window.addEventListener('online', updateConnectivity);
     window.addEventListener('offline', updateConnectivity);
@@ -223,6 +152,7 @@ onMounted(() => {
     window.addEventListener('pageshow', refreshOnResume);
     document.addEventListener('visibilitychange', refreshOnResume);
     badges.refresh();
+    push.initialize();
     badgeTimer = window.setInterval(badges.refresh, 60_000);
 });
 
@@ -368,6 +298,7 @@ onBeforeUnmount(() => {
             </header>
 
             <main class="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 sm:px-6 md:px-7 md:pb-10 md:pt-8 xl:px-10">
+                <NotificationActivationBanner />
                 <slot />
             </main>
         </div>
@@ -405,21 +336,40 @@ onBeforeUnmount(() => {
         >
             <div class="space-y-4 pt-1">
                 <div
-                    v-if="notificationPushSupported && !notificationPushSubscribed"
+                    v-if="push.state.ready && push.state.supported && push.state.permission === 'denied'"
+                    class="rounded-xl border border-amber-200 bg-amber-50 p-3"
+                >
+                    <p class="text-sm font-bold text-amber-900">{{ $t('Izin notifikasi diblokir') }}</p>
+                    <p class="mt-1 text-xs leading-relaxed text-amber-800">
+                        {{ $t('Buka pengaturan situs pada ikon gembok atau kunci di address bar browser, ubah Notifications menjadi Allow, lalu refresh halaman ini.') }}
+                    </p>
+                </div>
+                <div
+                    v-else-if="push.state.ready && push.state.supported && !push.state.subscribed"
                     class="rounded-xl border border-amber-200 bg-amber-50 p-3"
                 >
                     <p class="text-sm font-bold text-amber-900">{{ $t('Aktifkan notifikasi perangkat') }}</p>
                     <p class="mt-1 text-xs leading-relaxed text-amber-800">
                         {{ $t('Izinkan notifikasi agar approval cuti dan hasil pengajuan tetap diterima ketika PWA ditutup.') }}
                     </p>
+                    <p v-if="push.state.error" class="mt-2 text-xs font-semibold text-red-700">
+                        {{ push.state.error }}
+                    </p>
                     <Button
                         class="mt-3"
                         size="small"
                         :label="$t('Aktifkan notifikasi')"
                         icon="pi pi-bell"
-                        :loading="notificationPushProcessing"
-                        @click="enableNotificationPush"
+                        :loading="push.state.processing"
+                        @click="push.activate"
                     />
+                </div>
+                <div
+                    v-else-if="push.state.subscribed && push.state.permission === 'granted'"
+                    class="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"
+                >
+                    <i class="pi pi-check-circle" />
+                    <span>{{ $t('Notifikasi aktif') }}</span>
                 </div>
 
                 <div v-if="notificationLoading" class="space-y-2">

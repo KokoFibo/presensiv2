@@ -20,9 +20,6 @@ const data = ref(null);
 const loading = ref(true);
 const dialog = ref(false);
 const processing = ref(false);
-const pushProcessing = ref(false);
-const pushPermission = ref('default');
-const pushSubscribed = ref(false);
 const error = ref(null);
 const errors = reactive({});
 const form = reactive({
@@ -35,12 +32,6 @@ const form = reactive({
     attachment: null,
 });
 const canRequest = computed(() => data.value?.can_request !== false);
-const pushSupported = computed(() => (
-    import.meta.env.PROD
-    && 'serviceWorker' in navigator
-    && 'PushManager' in window
-    && Boolean(data.value?.push_public_key)
-));
 
 function statusSeverity(status) {
     return ({
@@ -65,27 +56,10 @@ async function load() {
         data.value = await attendanceFetch('/leave');
         badges.state.featureEnabled = Boolean(data.value.feature_enabled);
         badges.markLeaveSeen();
-        await refreshPushState();
     } catch (requestError) {
         error.value = requestError.message;
     } finally {
         loading.value = false;
-    }
-}
-
-async function refreshPushState() {
-    if (!pushSupported.value) {
-        return;
-    }
-
-    pushPermission.value = Notification.permission;
-
-    try {
-        const registration = await navigator.serviceWorker.getRegistration();
-        const subscription = await registration?.pushManager.getSubscription();
-        pushSubscribed.value = Boolean(subscription);
-    } catch {
-        pushSubscribed.value = false;
     }
 }
 
@@ -134,53 +108,6 @@ async function submit() {
     }
 }
 
-function urlBase64ToUint8Array(value) {
-    const padding = '='.repeat((4 - (value.length % 4)) % 4);
-    const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const raw = window.atob(base64);
-
-    return Uint8Array.from([...raw].map((character) => character.charCodeAt(0)));
-}
-
-async function enablePush() {
-    if (Notification.permission === 'denied') {
-        pushPermission.value = 'denied';
-
-        return;
-    }
-
-    pushProcessing.value = true;
-    try {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-            throw new Error(t('Izin notifikasi tidak diberikan.'));
-        }
-
-        const registration = await navigator.serviceWorker.register('/sw.js?v=10');
-        await registration.update();
-        const existing = await registration.pushManager.getSubscription();
-        const subscription = existing || await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(data.value.push_public_key),
-        });
-        await attendanceFetch('/leave/push-subscriptions', {
-            method: 'POST',
-            body: {
-                ...subscription.toJSON(),
-                content_encoding: 'aes128gcm',
-            },
-        });
-        pushPermission.value = 'granted';
-        pushSubscribed.value = true;
-        toast.add({ severity: 'success', summary: t('Notifikasi perangkat diaktifkan.'), life: 2800 });
-    } catch (requestError) {
-        toast.add({ severity: 'error', summary: t('Notifikasi gagal diaktifkan'), detail: requestError.message, life: 3500 });
-    } finally {
-        pushProcessing.value = false;
-        await refreshPushState();
-    }
-}
-
 let refreshTimer = null;
 
 watch(() => form.type, (type) => {
@@ -199,18 +126,8 @@ onBeforeUnmount(() => {
 
 <template>
     <PageHeader :eyebrow="$t('Pengajuan')" :title="$t('Cuti & izin')" :description="$t('Kirim permintaan dan pantau keputusan admin dari perangkat Anda.')">
-        <div class="flex flex-wrap gap-2">
-            <Button
-                v-if="pushSupported"
-                :label="pushSubscribed ? $t('Notifikasi aktif') : $t('Aktifkan notifikasi')"
-                :icon="pushSubscribed ? 'pi pi-check-circle' : 'pi pi-bell'"
-                severity="secondary"
-                variant="outlined"
-                :loading="pushProcessing"
-                :disabled="pushSubscribed"
-                @click="enablePush"
-            />
-            <Button v-if="canRequest" :label="$t('Ajukan')" icon="pi pi-plus" @click="openDialog" />
+        <div v-if="canRequest" class="flex flex-wrap gap-2">
+            <Button :label="$t('Ajukan')" icon="pi pi-plus" @click="openDialog" />
         </div>
     </PageHeader>
 
@@ -225,36 +142,6 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else-if="data">
-        <section
-            v-if="pushSupported && (!pushSubscribed || pushPermission !== 'granted')"
-            class="panel mb-4 p-4 sm:p-5"
-        >
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex items-start gap-3">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-800">
-                        <i class="pi pi-bell" />
-                    </span>
-                    <div>
-                        <p class="font-bold">
-                            {{ pushPermission === 'denied' ? $t('Izin notifikasi diblokir') : $t('Aktifkan notifikasi perangkat') }}
-                        </p>
-                        <p v-if="pushPermission === 'denied'" class="mt-1 text-sm leading-relaxed text-muted">
-                            {{ $t('Buka pengaturan situs pada ikon gembok atau kunci di address bar browser, ubah Notifications menjadi Allow, lalu refresh halaman ini.') }}
-                        </p>
-                        <p v-else class="mt-1 text-sm leading-relaxed text-muted">
-                            {{ $t('Izinkan notifikasi agar approval cuti dan hasil pengajuan tetap diterima ketika PWA ditutup.') }}
-                        </p>
-                    </div>
-                </div>
-                <Button
-                    v-if="pushPermission !== 'denied'"
-                    :label="$t('Aktifkan notifikasi')"
-                    icon="pi pi-bell"
-                    :loading="pushProcessing"
-                    @click="enablePush"
-                />
-            </div>
-        </section>
         <div v-if="!data.can_request" class="panel mb-4 border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p class="font-bold">{{ $t('Pengajuan belum tersedia') }}</p>
             <p class="mt-1">{{ data.eligibility_message }}</p>
